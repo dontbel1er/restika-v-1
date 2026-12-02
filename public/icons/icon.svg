@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#d55a29"/>
+  <g fill="#ffffff">
+    <circle cx="256" cy="176" r="86"/>
+    <circle cx="176" cy="256" r="86"/>
+    <circle cx="336" cy="256" r="86"/>
+    <circle cx="256" cy="336" r="86"/>
+  </g>
+  <text x="256" y="452" font-family="Montserrat, Arial, sans-serif" font-size="72" font-weight="700"
+        letter-spacing="10" fill="#ffffff" text-anchor="middle">RESTIKA</text>
+</svg>
