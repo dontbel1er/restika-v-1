@@ -75,14 +75,9 @@ export default function Footer() {
                 alt="Restika"
               />
             </div>
-            <p className="footer__about">
-              Поставка посуды, оборудования и инвентаря для ресторанов, отелей и
-              кейтеринга. Официальный дистрибьютор 40+ брендов, отгрузка со
-              склада за 1 день.
-            </p>
           </div>
 
-          <div>
+          <div className="footer__col">
             <h4>Каталог</h4>
             <ul>
               {SUBCATEGORIES.slice(0, 5).map((c) => (
@@ -96,7 +91,7 @@ export default function Footer() {
             </ul>
           </div>
 
-          <div>
+          <div className="footer__col">
             <h4>Информация</h4>
             <ul>
               <li>
@@ -123,7 +118,7 @@ export default function Footer() {
             </ul>
           </div>
 
-          <div>
+          <div className="footer__col footer__col--contacts">
             <h4>Контакты</h4>
             <ul className="footer__contacts">
               <li>
@@ -153,30 +148,6 @@ export default function Footer() {
                 Пн-Сб, 10:00-19:00
               </li>
             </ul>
-            <div className="footer__social">
-              <a
-                href="https://wa.me/message/KZUVA5TH7UQPA1"
-                target="_blank"
-                rel="noreferrer"
-                aria-label="WhatsApp"
-              >
-                WA
-              </a>
-              <a
-                href="https://t.me/RestiKapro"
-                target="_blank"
-                rel="noreferrer"
-                aria-label="Telegram"
-              >
-                TG
-              </a>
-              <a
-                href="mailto:info@restikapro.ru"
-                aria-label="Написать на почту"
-              >
-                MAIL
-              </a>
-            </div>
           </div>
         </div>
 
@@ -187,15 +158,10 @@ export default function Footer() {
               540601001
             </span>
           </div>
-          <div className="footer__pay">
-            <span>МИР</span>
-            <span>Visa</span>
-            <span>Mastercard</span>
-            <span>СБП</span>
-          </div>
-          <nav>
+          <nav className="footer__legal">
             <Link to="/#faq">Публичная оферта</Link>
             <Link to="/#faq">Политика конфиденциальности</Link>
+            <Link to="/#faq">Политика обработки персональных данных</Link>
           </nav>
         </div>
       </div>

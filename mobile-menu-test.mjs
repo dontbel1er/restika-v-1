@@ -46,13 +46,26 @@ const panel = await page.evaluate(() => {
 log.push({ step: 'панель меню', ...panel })
 await page.screenshot({ path: `${OUT}/mobile-menu.png` })
 
-// 3. подменю каталога
-await page.click('.mobile-menu__item')
+// 3. подменю каталога (кнопка «Каталог», а не первый пункт - теперь это «Поиск по каталогу»)
+await page.getByRole('button', { name: 'Каталог', exact: true }).click()
 await page.waitForTimeout(400)
 log.push({
   step: 'подменю каталога',
   подкатегорий: await page.locator('.mobile-menu__sub li').count(),
   ссылкаНаВесьКаталог: await page.locator('.mobile-menu__sub-all').count(),
+  иконкаCandyBox: await page.locator('.mobile-menu__sub-icon').count(),
+  наУровнеКаталога: await page.evaluate(() => {
+    const cat = [...document.querySelectorAll('.mobile-menu__item')].find((e) =>
+      e.textContent.trim().startsWith('Каталог'),
+    )
+    const all = document.querySelector('.mobile-menu__sub-all')
+    if (!cat || !all) return null
+    const catText = document.createRange()
+    catText.selectNode(cat.firstChild)
+    const allText = document.createRange()
+    allText.selectNode([...all.childNodes].find((n) => n.nodeType === 3))
+    return Math.round(allText.getBoundingClientRect().left - catText.getBoundingClientRect().left)
+  }),
 })
 await page.screenshot({ path: `${OUT}/mobile-menu-sub.png` })
 
@@ -65,7 +78,22 @@ log.push({
   панельЗакрыта: !(await page.locator('.mobile-menu').count()),
 })
 
-// 5. панель поиска
+// 5. панель поиска (на телефоне поиск - кнопка по центру шапки, в меню его нет)
+const searchInHeader = await page.evaluate(() => {
+  const btn = document.querySelector('.search-toggle')
+  if (!btn) return null
+  const r = btn.getBoundingClientRect()
+  return {
+    видна: getComputedStyle(btn).display !== 'none',
+    центр: Math.round(r.left + r.width / 2),
+    экранЦентр: Math.round(window.innerWidth / 2),
+  }
+})
+log.push({
+  step: 'поиск по центру шапки',
+  ...searchInHeader,
+  пунктВМеню: await page.locator('.mobile-menu__search').count(),
+})
 await page.click('.search-toggle')
 await page.waitForTimeout(350)
 await page.fill('.mobile-search .search__input input', 'столов')

@@ -4,7 +4,6 @@ import { useCart } from "../context/CartContext";
 import { useWishlist } from "../context/WishlistContext";
 import { useAuth } from "../context/AuthContext";
 import CandyBoxIcon from "./CandyBoxIcon";
-import { useViewportMode } from "../hooks/useViewportMode";
 
 import { CATEGORIES, PRODUCTS, SUBCATEGORIES } from "../data";
 
@@ -27,8 +26,13 @@ const SearchIcon = () => (
   </svg>
 );
 
-const BasketIcon = () => (
-  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+const BasketIcon = ({ className }) => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="currentColor"
+    className={className}
+    aria-hidden="true"
+  >
     <path d="M7 7V6a5 5 0 0 1 10 0v1h3l-1 14H5L4 7h3zm2 0h6V6a3 3 0 0 0-6 0v1z" />
   </svg>
 );
@@ -254,7 +258,6 @@ export default function Header() {
   const { count } = useCart();
   const { count: wishCount } = useWishlist();
   const { isAuth, user, logout } = useAuth();
-  const viewport = useViewportMode();
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const location = useLocation();
@@ -423,23 +426,21 @@ export default function Header() {
             src="/img/68ae8d74b8400cbb6c01dac4_Restica_logo.svg"
             alt="Restika"
           />
-          <span className="header__build" title="Режим вёрстки">
-            {viewport.label} {viewport.width}px
-          </span>
         </Link>
+
+        <button
+          className="search-toggle"
+          onClick={toggleSearch}
+          aria-label="Поиск"
+          aria-expanded={searchOpen}
+        >
+          <SearchIcon />
+        </button>
 
         <div className="header__right">
           <div className="header__search">
             <SmartSearch />
           </div>
-          <button
-            className="search-toggle"
-            onClick={toggleSearch}
-            aria-label="Поиск"
-            aria-expanded={searchOpen}
-          >
-            <SearchIcon />
-          </button>
           {isAuth ? (
             <Link
               to="/account"
@@ -455,8 +456,9 @@ export default function Header() {
               <span>Войти</span>
             </Link>
           )}
-          <Link to="/cart" className="cart-btn">
-            Корзина
+          <Link to="/cart" className="cart-btn" aria-label="Корзина">
+            <BasketIcon className="cart-btn__icon" />
+            <span className="cart-btn__label">Корзина</span>
             <span className="cart-btn__count">{count}</span>
           </Link>
           <Link
@@ -496,62 +498,27 @@ export default function Header() {
             </button>
             {catOpen && (
               <ul className="mobile-menu__sub">
-                {SUBCATEGORIES.slice(0, 6).map((c) => (
-                  <li key={c}>
-                    <Link to={`/catalog?q=${encodeURIComponent(c)}`}>{c}</Link>
-                  </li>
-                ))}
-                <li>
+                {/* «Весь каталог» - первой строкой группы, с candy-box */}
+                <li className="mobile-menu__sub-all-row">
                   <Link to="/catalog" className="mobile-menu__sub-all">
                     Весь каталог
                     <CandyBoxIcon className="mobile-menu__sub-icon" />
                   </Link>
                 </li>
+                {SUBCATEGORIES.slice(0, 6).map((c) => (
+                  <li key={c}>
+                    <Link to={`/catalog?q=${encodeURIComponent(c)}`}>{c}</Link>
+                  </li>
+                ))}
               </ul>
             )}
-            {navLinks.map(([label, to]) => (
-              <NavLink key={label} to={to} className="mobile-menu__item">
-                {label}
-              </NavLink>
-            ))}
-            <Link
-              to="/wishlist"
-              className="mobile-menu__item"
-              onClick={() => setMenuOpen(false)}
-            >
-              Избранное
-              {wishCount > 0 && (
-                <span className="mobile-menu__badge">{wishCount}</span>
-              )}
-            </Link>
-            {isAuth ? (
-              <>
-                <Link
-                  to="/account"
-                  className="mobile-menu__item"
-                  onClick={() => setMenuOpen(false)}
-                >
-                  {user.name}
-                </Link>
-                <button
-                  className="mobile-menu__item"
-                  onClick={() => {
-                    logout();
-                    setMenuOpen(false);
-                  }}
-                >
-                  Выйти
-                </button>
-              </>
-            ) : (
-              <Link
-                to="/login"
-                className="mobile-menu__item"
-                onClick={() => setMenuOpen(false)}
-              >
-                Войти
-              </Link>
-            )}
+            {navLinks
+              .filter(([label]) => label !== "FAQ")
+              .map(([label, to]) => (
+                <NavLink key={label} to={to} className="mobile-menu__item">
+                  {label}
+                </NavLink>
+              ))}
           </nav>
         </div>
       )}

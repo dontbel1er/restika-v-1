@@ -5,7 +5,6 @@ import { Link } from "react-router-dom";
  * Текст hero один и тот же на всех слайдах - меняются только фотографии.
  */
 const HERO = {
-  eyebrow: "Поставка для HoReCa · Новосибирск и Россия",
   title: "Посуда и оборудование для любого формата заведения",
   accent: "для любого формата заведения",
   note: "Фото из нашего шоурума в Новосибирске",
@@ -63,7 +62,6 @@ export default function Hero() {
 
       <div className="hero__inner">
         <div className="hero__content">
-          <span className="hero__eyebrow">{HERO.eyebrow}</span>
           <h1>
             {HERO.title.split(HERO.accent)[0]}
             <em>{HERO.accent}</em>

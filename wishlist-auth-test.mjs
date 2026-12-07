@@ -128,7 +128,12 @@ log.push({ шаг: '8. мобильная шапка (гость)', ...layout })
 // меню гостя
 await m.click('.burger')
 await m.waitForTimeout(450)
-log.push({ шаг: '9. мобильное меню (гость)', пункты: await m.locator('.mobile-menu__item').allInnerTexts() })
+log.push({
+  шаг: '9. мобильное меню (гость)',
+  пункты: await m.locator('.mobile-menu__item').allInnerTexts(),
+  кнопкаВходаВМеню: await m.locator('.mobile-menu__item', { hasText: 'Войти' }).count(),
+  профильВШапке: await m.locator('.auth-link').count(),
+})
 
 // меню авторизованного
 await m.goto(BASE + '/login', { waitUntil: 'networkidle' })
@@ -144,8 +149,18 @@ log.push({
   шаг: '10. мобильное меню (вошёл)',
   пункты: await m.locator('.mobile-menu__item').allInnerTexts(),
   сердечек: await m.locator('.product__wish').count(),
+  кнопкаВыходаВМеню: await m.locator('.mobile-menu__item', { hasText: 'Выйти' }).count(),
+  кнопкаВходаВМеню: await m.locator('.mobile-menu__item', { hasText: 'Войти' }).count(),
 })
 await m.screenshot({ path: `${OUT}/mobile-menu-wish.png`, clip: { x: 0, y: 40, width: 390, height: 620 } })
+
+// выход доступен в личном кабинете
+await m.goto(BASE + '/account', { waitUntil: 'networkidle' })
+await m.waitForTimeout(500)
+log.push({
+  шаг: '10b. выход в личном кабинете',
+  кнопкаВыхода: await m.locator('button', { hasText: 'Выйти' }).count(),
+})
 
 log.push({ шаг: 'ошибки', список: errors })
 console.log(JSON.stringify(log, null, 1))

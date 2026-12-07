@@ -68,6 +68,9 @@ export default function Catalog() {
       groups.includes(key) ? groups.filter((g) => g !== key) : [...groups, key],
     );
   const [filtersOpen, setFiltersOpen] = useState(false);
+  // На телефоне правки фильтров накапливаются и применяются по кнопке
+  // «Применить»: пока черновик не подтверждён, список не меняется.
+  const [draft, setDraft] = useState(null);
   // фильтры живут в URL - тогда они переживают переход на товар и возврат
   const readList = (key) => (params.get(key) || "").split(",").filter(Boolean);
   const [picked, setPicked] = useState({
@@ -81,6 +84,20 @@ export default function Catalog() {
     from: params.get("from") || "",
     to: params.get("to") || "",
   });
+
+  // значения, которые сейчас редактируются: черновик, если он открыт
+  const editPicked = draft ? draft.picked : picked;
+  const editPrice = draft ? draft.price : price;
+
+  // запись в черновик (на телефоне) или сразу в применённые значения (на ПК)
+  const updatePicked = (updater) => {
+    if (draft) setDraft((d) => ({ ...d, picked: updater(d.picked) }));
+    else setPicked(updater);
+  };
+  const updatePrice = (updater) => {
+    if (draft) setDraft((d) => ({ ...d, price: updater(d.price) }));
+    else setPrice(updater);
+  };
 
   // сохраняем фильтры в адресе страницы
   useEffect(() => {
@@ -112,11 +129,11 @@ export default function Catalog() {
 
   // Бренды, которые реально есть в выбранных линейках, - иначе фильтр «Бренд» предлагает пустое.
   const brandsInScope = useMemo(() => {
-    const scope = picked.collection.length
-      ? PRODUCTS.filter((p) => picked.collection.includes(p.collection))
+    const scope = editPicked.collection.length
+      ? PRODUCTS.filter((p) => editPicked.collection.includes(p.collection))
       : PRODUCTS;
     return [...new Set(scope.map((p) => p.brand))].sort();
-  }, [picked.collection]);
+  }, [editPicked.collection]);
 
   // Связи «линейка <-> бренд»: бренд входит в линейку, если в ней есть такой товар.
   const brandsByCollection = useMemo(() => {
@@ -137,15 +154,17 @@ export default function Catalog() {
 
   // Активна линейка: в ней есть хотя бы один из выбранных брендов (или бренды не выбраны).
   const collectionAllowed = (id) => {
-    if (!picked.brand.length) return true;
+    if (!editPicked.brand.length) return true;
     const brands = brandsByCollection[id];
-    return !!brands && picked.brand.some((b) => brands.has(b));
+    return !!brands && editPicked.brand.some((b) => brands.has(b));
   };
 
   // Активен бренд: он есть хотя бы в одной из выбранных линеек (или линейки не выбраны).
   const brandAllowed = (brand) => {
-    if (!picked.collection.length) return true;
-    return picked.collection.some((id) => brandsByCollection[id]?.has(brand));
+    if (!editPicked.collection.length) return true;
+    return editPicked.collection.some((id) =>
+      brandsByCollection[id]?.has(brand),
+    );
   };
 
   const list = useMemo(() => {
@@ -180,7 +199,7 @@ export default function Catalog() {
   }, [q, slug, picked, price, sort]);
 
   const toggle = (group, value) =>
-    setPicked((p) => ({
+    updatePicked((p) => ({
       ...p,
       [group]: p[group].includes(value)
         ? p[group].filter((v) => v !== value)
@@ -189,7 +208,7 @@ export default function Catalog() {
 
   // Выбор линейки: снимаем бренды, которых в ней нет.
   const toggleCollection = (id) => {
-    setPicked((p) => {
+    updatePicked((p) => {
       const next = p.collection.includes(id)
         ? p.collection.filter((v) => v !== id)
         : [...p.collection, id];
@@ -204,7 +223,7 @@ export default function Catalog() {
 
   // Выбор бренда: снимаем линейки, в которых его нет.
   const toggleBrand = (brand) => {
-    setPicked((p) => {
+    updatePicked((p) => {
       const next = p.brand.includes(brand)
         ? p.brand.filter((v) => v !== brand)
         : [...p.brand, brand];
@@ -223,11 +242,35 @@ export default function Catalog() {
   // Заодно закрываем все раскрытые группы фильтров.
   const reset = (ask = true) => {
     if (ask && !window.confirm("Сбросить все выбранные фильтры?")) return;
-    setPicked({ collection: [], cat: [], brand: [], type: [], stock: [] });
+    const empty = { collection: [], cat: [], brand: [], type: [], stock: [] };
+    setPicked(empty);
     setPrice({ from: "", to: "" });
+    if (draft) setDraft({ picked: empty, price: { from: "", to: "" } });
     setParams({});
     // после сброса открыта только «Линейка», остальные группы закрыты
     setOpenGroups(["collection"]);
+  };
+
+  // Панель фильтров на телефоне: правки копятся, «Применить» фиксирует их
+  const openFilters = () => {
+    setFiltersOpen(true);
+    setDraft({ picked, price });
+  };
+  const applyFilters = () => {
+    if (draft) {
+      setPicked(draft.picked);
+      setPrice(draft.price);
+    }
+    setDraft(null);
+    setFiltersOpen(false);
+  };
+  const cancelFilters = () => {
+    setDraft(null);
+    setFiltersOpen(false);
+  };
+  const toggleFilters = () => {
+    if (filtersOpen) cancelFilters();
+    else openFilters();
   };
 
   const selectedCollections = COLLECTIONS.filter((c) =>
@@ -268,10 +311,7 @@ export default function Catalog() {
                   >
                     Сбросить
                   </button>
-                  <button
-                    className="filters__close"
-                    onClick={() => setFiltersOpen(false)}
-                  >
+                  <button className="filters__close" onClick={cancelFilters}>
                     Скрыть
                   </button>
                 </div>
@@ -301,7 +341,7 @@ export default function Catalog() {
                         <input
                           type="checkbox"
                           disabled={!allowed}
-                          checked={picked.collection.includes(c.id)}
+                          checked={editPicked.collection.includes(c.id)}
                           onChange={() => toggleCollection(c.id)}
                         />
                         <img className="filters__thumb" src={c.img} alt="" />
@@ -339,7 +379,7 @@ export default function Catalog() {
                         <input
                           type="checkbox"
                           disabled={!allowed}
-                          checked={picked.brand.includes(b)}
+                          checked={editPicked.brand.includes(b)}
                           onChange={() => toggleBrand(b)}
                         />
                         {b}
@@ -366,16 +406,16 @@ export default function Catalog() {
                     <div className="filters__price">
                       <input
                         placeholder="от"
-                        value={price.from}
+                        value={editPrice.from}
                         onChange={(e) =>
-                          setPrice((p) => ({ ...p, from: e.target.value }))
+                          updatePrice((p) => ({ ...p, from: e.target.value }))
                         }
                       />
                       <input
                         placeholder="до"
-                        value={price.to}
+                        value={editPrice.to}
                         onChange={(e) =>
-                          setPrice((p) => ({ ...p, to: e.target.value }))
+                          updatePrice((p) => ({ ...p, to: e.target.value }))
                         }
                       />
                     </div>
@@ -385,7 +425,7 @@ export default function Catalog() {
                         <label key={it}>
                           <input
                             type="checkbox"
-                            checked={picked.brand.includes(it)}
+                            checked={editPicked.brand.includes(it)}
                             onChange={() => toggle("brand", it)}
                           />
                           {it}
@@ -398,7 +438,7 @@ export default function Catalog() {
                         <label key={it}>
                           <input
                             type="checkbox"
-                            checked={picked[g.key]?.includes(it)}
+                            checked={editPicked[g.key]?.includes(it)}
                             onChange={() => toggle(g.key, it)}
                           />
                           {it}
@@ -408,6 +448,13 @@ export default function Catalog() {
                   )}
                 </div>
               ))}
+
+              {/* На телефоне изменения фильтров подтверждаются кнопкой */}
+              <div className="filters__apply-bar">
+                <button className="btn filters__apply" onClick={applyFilters}>
+                  Применить
+                </button>
+              </div>
             </aside>
 
             <div>
@@ -419,7 +466,7 @@ export default function Catalog() {
                 <div style={{ display: "flex", gap: 10 }}>
                   <button
                     className="select filters-toggle"
-                    onClick={() => setFiltersOpen((v) => !v)}
+                    onClick={toggleFilters}
                   >
                     Фильтры ▾
                   </button>

@@ -15,6 +15,8 @@ const PRESSABLE = [
   ".burger",
   ".search-toggle",
   ".cart-btn",
+  ".auth-link",
+  ".wish-btn",
   ".hero__dot",
   ".social",
   ".catalog__chip",
