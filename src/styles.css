@@ -2568,6 +2568,13 @@ ul {
     grid-area: right;
     gap: 8px;
   }
+  /* поиск в шапке на телефоне: чуть правее центра - так он не прижимается к логотипу */
+  @media (min-width: 361px) and (max-width: 760px) {
+    .search-toggle {
+      margin-left: -11px;
+    }
+  }
+
   .header__search {
     display: none;
   }
@@ -2893,7 +2900,54 @@ ul {
   .strengths__grid,
   .products {
     grid-template-columns: 1fr 1fr;
-  } /* крупные тач-таргеты */
+  }
+  /* карточка товара на телефоне: фото не растянуто, карточки не тянутся по высоте */
+  @media (max-width: 760px) {
+    .products {
+      align-items: start;
+    }
+    .product__img {
+      /* квадратный блок: товар показывается целиком, без растягивания */
+      height: auto;
+      aspect-ratio: 1 / 1;
+      background: #fff;
+    }
+    .product__img img {
+      object-fit: contain;
+    }
+    .product__body {
+      padding: 14px 14px 18px;
+      gap: 8px;
+    }
+    .product__name {
+      font-size: 11.5px;
+      line-height: 1.4;
+      min-height: 0;
+    }
+    .product__meta {
+      font-size: 10.5px;
+      line-height: 1.4;
+    }
+    .product__price {
+      font-size: 16px;
+    }
+    .product__add {
+      font-size: 11px;
+      gap: 6px;
+      height: 36px;
+      white-space: nowrap;
+    }
+    .product__add svg {
+      width: 14px;
+      height: 14px;
+    }
+    .product__more {
+      font-size: 11px;
+      padding: 9px 12px;
+      margin-top: 8px;
+    }
+  }
+  /* крупные тач-таргеты */
   .btn {
     min-height: 46px;
     padding: 13px 22px;
@@ -3556,6 +3610,13 @@ ul {
     grid-area: right;
     gap: 8px;
   }
+  /* поиск в шапке на телефоне: чуть правее центра - так он не прижимается к логотипу */
+  @media (min-width: 361px) and (max-width: 760px) {
+    .search-toggle {
+      margin-left: -11px;
+    }
+  }
+
   .header__search {
     display: none;
   }
@@ -3865,7 +3926,54 @@ ul {
   .strengths__grid,
   .products {
     grid-template-columns: 1fr 1fr;
-  } /* крупные тач-таргеты */
+  }
+  /* карточка товара на телефоне: фото не растянуто, карточки не тянутся по высоте */
+  @media (max-width: 760px) {
+    .products {
+      align-items: start;
+    }
+    .product__img {
+      /* квадратный блок: товар показывается целиком, без растягивания */
+      height: auto;
+      aspect-ratio: 1 / 1;
+      background: #fff;
+    }
+    .product__img img {
+      object-fit: contain;
+    }
+    .product__body {
+      padding: 14px 14px 18px;
+      gap: 8px;
+    }
+    .product__name {
+      font-size: 11.5px;
+      line-height: 1.4;
+      min-height: 0;
+    }
+    .product__meta {
+      font-size: 10.5px;
+      line-height: 1.4;
+    }
+    .product__price {
+      font-size: 16px;
+    }
+    .product__add {
+      font-size: 11px;
+      gap: 6px;
+      height: 36px;
+      white-space: nowrap;
+    }
+    .product__add svg {
+      width: 14px;
+      height: 14px;
+    }
+    .product__more {
+      font-size: 11px;
+      padding: 9px 12px;
+      margin-top: 8px;
+    }
+  }
+  /* крупные тач-таргеты */
   .btn {
     min-height: 46px;
     padding: 13px 22px;
