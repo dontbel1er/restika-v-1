@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react'
 
 /**
  * Portable Web Application:
- *  — регистрация service worker (только в production-сборке)
- *  — предложение установки приложения на домашний экран
- *  — уведомление о доступном обновлении
- *  — индикатор офлайн-режима
+ *  - регистрация service worker (только в production-сборке)
+ *  - предложение установки приложения на домашний экран
+ *  - уведомление о доступном обновлении
+ *  - индикатор офлайн-режима
  */
 export function usePWA() {
   const [installPrompt, setInstallPrompt] = useState(null)
@@ -43,7 +43,7 @@ export function usePWA() {
     }
   }, [])
 
-  // navigator.onLine ненадёжен (в 4G без интернета бывает true) — проверяем реальным запросом
+  // navigator.onLine ненадёжен (в 4G без интернета бывает true) - проверяем реальным запросом
   useEffect(() => {
     let cancelled = false
     const ping = async () => {
@@ -84,7 +84,7 @@ export function usePWA() {
         setInterval(check, 60 * 60 * 1000)
       })
       .catch(() => {
-        /* SW недоступен (например, http без localhost) — работаем без офлайна */
+        /* SW недоступен (например, http без localhost) - работаем без офлайна */
       })
     let refreshing = false
     navigator.serviceWorker.addEventListener('controllerchange', () => {

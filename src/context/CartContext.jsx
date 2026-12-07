@@ -24,7 +24,7 @@ export function CartProvider({ children }) {
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items))
     } catch {
-      /* приватный режим — просто не сохраняем */
+      /* приватный режим - просто не сохраняем */
     }
   }, [items])
 

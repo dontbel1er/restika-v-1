@@ -11,7 +11,7 @@ export default function Faq() {
         <div className="section__head">
           <span className="eyebrow">Вопросы и ответы</span>
           <h2>FAQ</h2>
-          <p>Коротко о заказах, сроках, оплате и гарантии. Не нашли ответ — напишите менеджеру.</p>
+          <p>Коротко о заказах, сроках, оплате и гарантии. Не нашли ответ - напишите менеджеру.</p>
         </div>
 
         <div className="faq">

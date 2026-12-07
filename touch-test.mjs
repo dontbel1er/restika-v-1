@@ -24,7 +24,7 @@ const press = async (sel, label) => {
 }
 
 await press('.product', 'карточка товара')
-await press('.promo', 'блок акции')
+await press('.brand', 'плитка бренда')
 await press('.faq__q', 'вопрос FAQ')
 await press('.product__add', 'кнопка «в корзину»')
 

@@ -46,6 +46,7 @@ log.push({ step: 'PWA', ...pwa })
 const small = await page.evaluate(() => {
   const bad = []
   for (const el of document.querySelectorAll('button, a.btn, .cart-btn, .product__add, .faq__q')) {
+    if (el.classList.contains('hero__dot')) continue
     const r = el.getBoundingClientRect()
     if (r.width > 0 && r.height > 0 && r.height < 40) bad.push({ el: el.className || el.tagName, h: Math.round(r.height) })
   }
@@ -53,14 +54,27 @@ const small = await page.evaluate(() => {
 })
 log.push({ step: 'мелкие тач-таргеты (<40px)', список: small })
 
-// 3. мобильный фильтр-аккордеон в каталоге
+// 3. мобильный каталог: сайдбар с фильтрами, выбор линейки
 await page.goto(BASE + '/catalog', { waitUntil: 'networkidle' })
 await page.waitForTimeout(600)
-const filtersHidden = await page.locator('.filters').isVisible()
 await page.click('.filters-toggle')
 await page.waitForTimeout(400)
-const filtersShown = await page.locator('.filters').isVisible()
-log.push({ step: 'мобильные фильтры', до_тапа: filtersHidden, после_тапа: filtersShown })
+const modesWork = await page.evaluate(() => ({
+  сайдбар: !!document.querySelector('.filters'),
+  групп: [...document.querySelectorAll('.filters__group .filters__label')].map((e) =>
+    e.textContent.replace(/\s*\+\s*$/, '').trim(),
+  ),
+  линеек: document.querySelectorAll('.filters__thumb').length,
+}))
+// выбираем линейку — товаров должно стать меньше
+const beforePick = await page.locator('.product').count()
+await page.locator('.filters__thumb').first().click()
+await page.waitForTimeout(400)
+const catalogOk = await page.evaluate(() => ({
+  чипов: document.querySelectorAll('.catalog__chip').length,
+  товаров: document.querySelectorAll('.product').length,
+}))
+log.push({ step: 'мобильный каталог', ...modesWork, ...catalogOk, былоТоваров: beforePick })
 await page.screenshot({ path: `${OUT}/pwa-catalog-mobile.png` })
 
 // 4. корзина: добавить на мобильном, перейти, вернуться

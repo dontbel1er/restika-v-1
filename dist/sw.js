@@ -1,11 +1,11 @@
 /* Service worker: офлайн-режим для Portable Web Application.
    Стратегии:
-   — навигация: network-first, при отсутствии сети — кэш приложения, затем /offline.html
-   — /assets/* (хэш-имённые бандлы): cache-first, они неизменяемы
-   — /img/* и шрифты: stale-while-revalidate
+   - навигация: network-first, при отсутствии сети - кэш приложения, затем /offline.html
+   - /assets/* (хэш-имённые бандлы): cache-first, они неизменяемы
+   - /img/* и шрифты: stale-while-revalidate
 */
 
-const VERSION = 'restika-mx1pggyp'
+const VERSION = 'restika-mxd5ne24'
 const SHELL = `restika-shell-${VERSION}`
 const RUNTIME = `restika-runtime-${VERSION}`
 const PRECACHE = ['/', '/offline.html', '/manifest.webmanifest', '/icons/icon.svg', '/icons/icon-192.png', '/icons/icon-512.png']
@@ -31,7 +31,7 @@ self.addEventListener('activate', (event) => {
 })
 
 // новая сборка = новый id в sw.js → браузер сам ставит обновление,
-// а пользователь видит плашку «Сайт обновился» (useBuildCheck) и перезагрузку
+// страница перезагружается сама (без плашек и уведомлений)
 self.addEventListener('message', (event) => {
   if (event.data === 'SKIP_WAITING') self.skipWaiting()
 })
@@ -83,7 +83,7 @@ self.addEventListener('fetch', (event) => {
     return
   }
 
-  // картинки, шрифты, манифест — актуально сначала, из кэша при офлайне
+  // картинки, шрифты, манифест - актуально сначала, из кэша при офлайне
   if (isMedia(url) || url.pathname.endsWith('.webmanifest')) {
     event.respondWith(
       caches.match(request).then((cached) => {
