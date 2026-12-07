@@ -34,77 +34,45 @@ export default function Product() {
             <Chevron />
           </Link>
         </div>
-        <h1 style={{ fontSize: 28, maxWidth: 820 }}>{p.name}</h1>
+        <h1 className="product-page__title">{p.name}</h1>
       </div>
 
       <section className="section section--tight">
         <div className="container">
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "1fr 1fr",
-              gap: 48,
-              alignItems: "start",
-            }}
-          >
-            <div
-              style={{
-                background: "#fff",
-                borderRadius: 12,
-                padding: 40,
-                display: "grid",
-                placeItems: "center",
-                minHeight: 420,
-              }}
-            >
-              <img
-                src={p.img}
-                alt={p.name}
-                style={{ maxHeight: 340, mixBlendMode: "multiply" }}
-              />
+          <div className="product-page">
+            <div className="product-page__media">
+              <img src={p.img} alt={p.name} />
             </div>
 
-            <div style={{ background: "#fff", borderRadius: 12, padding: 32 }}>
-              <div style={{ fontSize: 12, color: "#999" }}>
+            <div className="product-page__info">
+              <div className="product-page__meta">
                 {p.brand} · {p.cat}
               </div>
-              <div
-                style={{ fontSize: 28, fontWeight: 600, margin: "10px 0 18px" }}
-              >
+              <div className="product-page__price">
                 {discount > 0 && (
                   <span className="product__price-old">
                     {p.oldPrice.toLocaleString("ru-RU")} ₽
                   </span>
                 )}
-                {p.price.toLocaleString("ru-RU")} ₽
+                <span className="product-page__price-value">
+                  {p.price.toLocaleString("ru-RU")} ₽
+                </span>
                 {discount > 0 && (
                   <span className="product__sale-badge">-{discount}%</span>
                 )}
               </div>
-              <div
-                style={{
-                  fontSize: 13,
-                  color: "#707070",
-                  lineHeight: 1.7,
-                  marginBottom: 22,
-                }}
-              >
+              <p className="product-page__desc">
                 В наличии на складе в Новосибирске - {p.stock} шт. Отгрузка в
                 течение 1 рабочего дня, доставка по России. Для сетей и оптовых
                 клиентов - отсрочка до 30 дней.
-              </div>
-              <button
-                className="btn"
-                onClick={() => add(p)}
-                style={{ width: "100%" }}
-              >
+              </p>
+              <button className="btn product-page__add" onClick={() => add(p)}>
                 Добавить в корзину
               </button>
               <button
-                className={`product__more${wished ? " is-on" : ""}`}
+                className={`product__more product-page__more${wished ? " is-on" : ""}`}
                 onClick={() => toggle(p.id)}
                 aria-pressed={wished}
-                style={{ width: "100%", marginTop: 10 }}
               >
                 {wished ? "В избранном" : "В избранное"}
               </button>

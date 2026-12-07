@@ -984,6 +984,60 @@ ul {
   color: #fff;
 }
 
+/* ---------- страница товара ---------- */
+.product-page {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  align-items: start;
+}
+.product-page__media {
+  background: #fff;
+  border-radius: 12px;
+  padding: 40px;
+  display: grid;
+  place-items: center;
+  min-height: 420px;
+}
+.product-page__media img {
+  max-height: 340px;
+  mix-blend-mode: multiply;
+}
+.product-page__info {
+  background: #fff;
+  border-radius: 12px;
+  padding: 32px;
+}
+.product-page__meta {
+  font-size: 12px;
+  color: #999;
+}
+.product-page__price {
+  font-size: 28px;
+  font-weight: 600;
+  margin: 10px 0 18px;
+}
+.product-page__price-value {
+  white-space: nowrap;
+}
+.product-page__desc {
+  font-size: 13px;
+  color: #707070;
+  line-height: 1.7;
+  margin-bottom: 22px;
+}
+.product-page__add {
+  width: 100%;
+}
+.product-page__more {
+  width: 100%;
+  margin-top: 10px;
+}
+.page-head h1.product-page__title {
+  font-size: 28px;
+  max-width: 820px;
+}
+
 .product__add.is-added {
   background: #2e8b57;
 }
@@ -2517,6 +2571,26 @@ ul {
   .header__search {
     display: none;
   }
+  /* узкие экраны: логотип уменьшается, чтобы не наезжать на кнопку поиска */
+  @media (max-width: 380px) {
+    .header__logo img {
+      height: 20px;
+    }
+  }
+  @media (max-width: 340px) {
+    .header__logo img {
+      height: 16px;
+    }
+    .header__right {
+      gap: 6px;
+    }
+    .header__right .auth-link,
+    .header__right .wish-btn,
+    .header__right .cart-btn {
+      width: 34px;
+      height: 34px;
+    }
+  }
 
   .search-toggle svg {
     width: 20px;
@@ -2694,6 +2768,43 @@ ul {
   .reason:nth-child(even) .reason__media {
     order: 0;
   }
+  /* ---------- страница товара: мобильная версия ---------- */
+  @media (max-width: 760px) {
+    .product-page {
+      /* одна колонка: фото сверху, информация под ним */
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    .product-page__media {
+      padding: 16px;
+      min-height: 0;
+    }
+    .product-page__media img {
+      max-height: 260px;
+      max-width: 100%;
+      width: auto;
+    }
+    .product-page__info {
+      padding: 20px 18px;
+    }
+    .product-page__price {
+      font-size: 24px;
+      margin: 8px 0 16px;
+    }
+    /* старая цена - отдельной строкой, чтобы не налезала на новую */
+    .product-page__price .product__price-old {
+      display: block;
+      margin-bottom: 2px;
+    }
+    .product-page__desc {
+      margin-bottom: 18px;
+    }
+    .page-head h1.product-page__title {
+      font-size: 21px;
+      line-height: 1.3;
+    }
+  }
+
   /* изображения в «Работа с нами» на телефоне уменьшены, как в «О нас» */
   .reason__media img {
     width: 230px;
@@ -3448,6 +3559,26 @@ ul {
   .header__search {
     display: none;
   }
+  /* узкие экраны: логотип уменьшается, чтобы не наезжать на кнопку поиска */
+  @media (max-width: 380px) {
+    .header__logo img {
+      height: 20px;
+    }
+  }
+  @media (max-width: 340px) {
+    .header__logo img {
+      height: 16px;
+    }
+    .header__right {
+      gap: 6px;
+    }
+    .header__right .auth-link,
+    .header__right .wish-btn,
+    .header__right .cart-btn {
+      width: 34px;
+      height: 34px;
+    }
+  }
 
   .search-toggle svg {
     width: 20px;
@@ -3609,6 +3740,43 @@ ul {
   .reason:nth-child(even) .reason__media {
     order: 0;
   }
+  /* ---------- страница товара: мобильная версия ---------- */
+  @media (max-width: 760px) {
+    .product-page {
+      /* одна колонка: фото сверху, информация под ним */
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    .product-page__media {
+      padding: 16px;
+      min-height: 0;
+    }
+    .product-page__media img {
+      max-height: 260px;
+      max-width: 100%;
+      width: auto;
+    }
+    .product-page__info {
+      padding: 20px 18px;
+    }
+    .product-page__price {
+      font-size: 24px;
+      margin: 8px 0 16px;
+    }
+    /* старая цена - отдельной строкой, чтобы не налезала на новую */
+    .product-page__price .product__price-old {
+      display: block;
+      margin-bottom: 2px;
+    }
+    .product-page__desc {
+      margin-bottom: 18px;
+    }
+    .page-head h1.product-page__title {
+      font-size: 21px;
+      line-height: 1.3;
+    }
+  }
+
   /* изображения в «Работа с нами» на телефоне уменьшены, как в «О нас» */
   .reason__media img {
     width: 230px;
