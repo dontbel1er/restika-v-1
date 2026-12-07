@@ -91,8 +91,12 @@ export default function ProductCard({
           className={`product__add${added ? " is-added" : ""}`}
           onClick={onAdd}
         >
-          <span className="product__add-text">
+          {/* на телефоне надпись короче - так она читается в карточке */}
+          <span className="product__add-text product__add-text--long">
             {added ? "В корзине" : "Добавить в корзину"}
+          </span>
+          <span className="product__add-text product__add-text--short">
+            {added ? "В корзине" : "В корзину"}
           </span>
           {BASKET}
         </button>

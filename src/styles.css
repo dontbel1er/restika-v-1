@@ -965,6 +965,10 @@ ul {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* короткая надпись - только на телефоне */
+.product__add-text--short {
+  display: none;
+}
 
 .product__more {
   display: inline-flex;
@@ -2861,11 +2865,17 @@ ul {
       font-size: 16px;
     }
     .product__add {
-      font-size: 10px;
-      gap: 4px;
+      font-size: 12px;
+      gap: 6px;
       height: 36px;
-      padding: 0 8px;
+      padding: 0 10px;
       white-space: nowrap;
+    }
+    .product__add-text--long {
+      display: none;
+    }
+    .product__add-text--short {
+      display: inline;
     }
     .product__add svg {
       width: 15px;
@@ -3821,11 +3831,17 @@ ul {
       font-size: 16px;
     }
     .product__add {
-      font-size: 10px;
-      gap: 4px;
+      font-size: 12px;
+      gap: 6px;
       height: 36px;
-      padding: 0 8px;
+      padding: 0 10px;
       white-space: nowrap;
+    }
+    .product__add-text--long {
+      display: none;
+    }
+    .product__add-text--short {
+      display: inline;
     }
     .product__add svg {
       width: 15px;
