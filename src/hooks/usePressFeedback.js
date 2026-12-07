@@ -22,7 +22,6 @@ const PRESSABLE = [
   ".catalog__chip",
   ".modal__option",
   ".header__phone",
-  ".pwa-install__close",
   ".cart__remove",
   // ссылки
   ".link-underline",

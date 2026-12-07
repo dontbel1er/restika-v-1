@@ -5,7 +5,7 @@
    - /img/* и шрифты: stale-while-revalidate
 */
 
-const VERSION = 'restika-mxdc7c95'
+const VERSION = 'restika-mxdd2fbs'
 const SHELL = `restika-shell-${VERSION}`
 const RUNTIME = `restika-runtime-${VERSION}`
 const PRECACHE = ['/', '/offline.html', '/manifest.webmanifest', '/icons/icon.svg', '/icons/icon-192.png', '/icons/icon-512.png']

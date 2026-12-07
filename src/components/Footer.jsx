@@ -1,6 +1,5 @@
 import { Link } from "react-router-dom";
 import { SUBCATEGORIES } from "../data";
-import { usePWA } from "../hooks/usePWA";
 
 const ICON = {
   phone: (
@@ -62,7 +61,6 @@ const ICON = {
 
 export default function Footer() {
   const year = new Date().getFullYear();
-  const { installPrompt, installed, install } = usePWA();
 
   return (
     <footer className="footer">
@@ -107,13 +105,7 @@ export default function Footer() {
                 <Link to="/#faq">Документы и реквизиты</Link>
               </li>
               <li>
-                {installPrompt && !installed ? (
-                  <button className="footer__install" onClick={install}>
-                    Установить приложение
-                  </button>
-                ) : (
-                  <span className="footer__offline">Работает офлайн</span>
-                )}
+                <span className="footer__offline">Работает офлайн</span>
               </li>
             </ul>
           </div>

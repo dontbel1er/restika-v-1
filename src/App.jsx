@@ -2,7 +2,6 @@ import { useEffect } from "react";
 import { Route, Routes, useLocation } from "react-router-dom";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
-import PwaBar from "./components/PwaBar";
 import Home from "./pages/Home";
 import Catalog from "./pages/Catalog";
 import Cart from "./pages/Cart";
@@ -20,6 +19,7 @@ import { WishlistProvider } from "./context/WishlistContext";
 import { AuthProvider } from "./context/AuthContext";
 import { usePressFeedback } from "./hooks/usePressFeedback";
 import { useAutoUpdate } from "./hooks/useAutoUpdate";
+import { useServiceWorker } from "./hooks/useServiceWorker";
 
 function ScrollManager() {
   const { pathname, hash } = useLocation();
@@ -39,12 +39,12 @@ function ScrollManager() {
 export default function App() {
   usePressFeedback();
   useAutoUpdate();
+  useServiceWorker();
   return (
     <AuthProvider>
       <CartProvider>
         <WishlistProvider>
           <ScrollManager />
-          <PwaBar variant="desktop" />
           <Header />
           <main>
             <Routes>
@@ -65,7 +65,6 @@ export default function App() {
             </Routes>
           </main>
           <Footer />
-          <PwaBar variant="mobile" />
         </WishlistProvider>
       </CartProvider>
     </AuthProvider>

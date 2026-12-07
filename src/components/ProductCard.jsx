@@ -91,7 +91,9 @@ export default function ProductCard({
           className={`product__add${added ? " is-added" : ""}`}
           onClick={onAdd}
         >
-          {added ? "В корзине" : "Добавить в корзину"}
+          <span className="product__add-text">
+            {added ? "В корзине" : "Добавить в корзину"}
+          </span>
           {BASKET}
         </button>
 
