@@ -7,34 +7,27 @@ import {
 } from "react-router-dom";
 import {
   BRANDS,
+  BRAND_SUBCATS,
   CATEGORIES,
   COLLECTIONS,
+  MATERIALS,
   PRODUCTS,
+  SIZES,
   SUBCATEGORIES,
+  SUBCATS_BY_CAT,
+  WEIGHT_MAX,
+  WEIGHT_MIN,
 } from "../data";
 import ProductCard from "../components/ProductCard";
 import Chevron from "../components/Chevron";
+import RangeSlider from "../components/RangeSlider";
+import ConfirmDialog from "../components/ConfirmDialog";
 
 const GROUPS = [
-  { key: "cat", label: "Категория", items: SUBCATEGORIES },
-  {
-    key: "type",
-    label: "Тип товара",
-    items: [
-      "Фарфор",
-      "Керамика",
-      "Стекло",
-      "Нержавеющая сталь",
-      "Дерево",
-      "Пластик",
-    ],
-  },
+  { key: "material", label: "Материал товара", items: MATERIALS },
+  { key: "weight", label: "Вес", weight: true },
+  { key: "size", label: "Размер", items: SIZES },
   { key: "price", label: "Цена", price: true },
-  {
-    key: "stock",
-    label: "Наличие",
-    items: ["В наличии", "Под заказ"],
-  },
 ];
 
 /** Процент скидки товара (0 - без скидки). */
@@ -62,7 +55,7 @@ export default function Catalog() {
   const sort = params.get("sort") || "popular";
 
   // Несколько групп фильтров могут быть раскрыты одновременно.
-  const [openGroups, setOpenGroups] = useState(["collection"]);
+  const [openGroups, setOpenGroups] = useState(["cat"]);
   const toggleGroup = (key) =>
     setOpenGroups((groups) =>
       groups.includes(key) ? groups.filter((g) => g !== key) : [...groups, key],
@@ -76,18 +69,28 @@ export default function Catalog() {
   const [picked, setPicked] = useState({
     collection: readList("collection"),
     cat: readList("cat"),
+    sub: readList("sub"),
     brand: readList("brand"),
-    type: readList("type"),
-    stock: readList("stock"),
+    material: readList("material"),
+    size: readList("size"),
   });
   const [price, setPrice] = useState({
     from: params.get("from") || "",
     to: params.get("to") || "",
   });
+  // вес - числовой диапазон в килограммах (ползунок + поля «от/до»)
+  const [weight, setWeight] = useState({
+    from: params.get("wfrom") || "",
+    to: params.get("wto") || "",
+  });
+  // «В наличии» - один boolean-чекбокс: только товары со склада
+  const [stock, setStock] = useState(params.get("stock") === "1");
 
   // значения, которые сейчас редактируются: черновик, если он открыт
   const editPicked = draft ? draft.picked : picked;
   const editPrice = draft ? draft.price : price;
+  const editWeight = draft ? draft.weight : weight;
+  const editStock = draft ? draft.stock : stock;
 
   // запись в черновик (на телефоне) или сразу в применённые значения (на ПК)
   const updatePicked = (updater) => {
@@ -98,6 +101,29 @@ export default function Catalog() {
     if (draft) setDraft((d) => ({ ...d, price: updater(d.price) }));
     else setPrice(updater);
   };
+  const updateWeight = (updater) => {
+    if (draft) setDraft((d) => ({ ...d, weight: updater(d.weight) }));
+    else setWeight(updater);
+  };
+  const updateStock = (updater) => {
+    if (draft) setDraft((d) => ({ ...d, stock: updater(d.stock) }));
+    else setStock(updater);
+  };
+
+  // Переход из меню шапки (?cat=...) - отмечаем категорию в фильтре.
+  // Каждый следующий выбор заменяет предыдущий, а не добавляет вторую.
+  const catParam = params.get("cat") || "";
+  useEffect(() => {
+    const cats = catParam ? catParam.split(",").filter(Boolean) : [];
+    setPicked((p) => {
+      if (p.cat.join("|") === cats.join("|")) return p;
+      const next = { ...p, cat: cats };
+      // подкатегории и бренды приходят в согласии с новой категорией
+      const allowedSubs = new Set(cats.flatMap((c) => SUBCATS_BY_CAT[c] || []));
+      next.sub = p.sub.filter((sc) => allowedSubs.has(sc));
+      return next;
+    });
+  }, [catParam]);
 
   // сохраняем фильтры в адресе страницы
   useEffect(() => {
@@ -108,13 +134,17 @@ export default function Catalog() {
     };
     put("collection", picked.collection.join(","));
     put("cat", picked.cat.join(","));
+    put("sub", picked.sub.join(","));
     put("brand", picked.brand.join(","));
-    put("type", picked.type.join(","));
-    put("stock", picked.stock.join(","));
+    put("material", picked.material.join(","));
+    put("size", picked.size.join(","));
     put("from", price.from);
     put("to", price.to);
+    put("wfrom", weight.from);
+    put("wto", weight.to);
+    put("stock", stock ? "1" : "");
     if (n.toString() !== params.toString()) setParams(n, { replace: true });
-  }, [picked, price]);
+  }, [picked, price, weight, stock]);
 
   const category = CATEGORIES.find((c) => c.slug === slug);
 
@@ -152,11 +182,50 @@ export default function Catalog() {
     return acc;
   }, []);
 
+  // Подкатегории в выбранных категориях (если категория выбрана - только её).
+  // Подкатегория -> бренды, у которых она есть (обратная к BRAND_SUBCATS).
+  const brandsBySub = useMemo(() => {
+    const acc = {};
+    Object.entries(BRAND_SUBCATS).forEach(([brand, subs]) => {
+      subs.forEach((sc) => {
+        (acc[sc] = acc[sc] || []).push(brand);
+      });
+    });
+    return acc;
+  }, []);
+
+  // Подкатегории в выбранных категориях. Недоступные тоже показываем -
+  // с подсказкой, почему их нельзя выбрать.
+  const subcatsInScope = useMemo(() => {
+    const cats = editPicked.cat;
+    if (!cats.length) {
+      return [...new Set(Object.values(SUBCATS_BY_CAT).flat())].sort();
+    }
+    return [...new Set(cats.flatMap((c) => SUBCATS_BY_CAT[c] || []))].sort();
+  }, [editPicked.cat]);
+
   // Активна линейка: в ней есть хотя бы один из выбранных брендов (или бренды не выбраны).
   const collectionAllowed = (id) => {
     if (!editPicked.brand.length) return true;
     const brands = brandsByCollection[id];
     return !!brands && editPicked.brand.some((b) => brands.has(b));
+  };
+
+  // Активна подкатегория: нужен выбранный бренд, у которого она есть.
+  const subcatAllowed = (sub) => {
+    if (!editPicked.brand.length) return false;
+    return (brandsBySub[sub] || []).some((b) => editPicked.brand.includes(b));
+  };
+
+  // Почему подкатегорию нельзя выбрать - показываем подсказкой.
+  const subcatHint = (sub) => {
+    if (!editPicked.brand.length) {
+      return "Сначала выберите линейку и бренд";
+    }
+    const has = (brandsBySub[sub] || []).some((b) =>
+      editPicked.brand.includes(b),
+    );
+    return has ? "" : "Нет такой подкатегории в выбранных брендах";
   };
 
   // Активен бренд: он есть хотя бы в одной из выбранных линеек (или линейки не выбраны).
@@ -189,21 +258,61 @@ export default function Catalog() {
     if (picked.brand.length)
       out = out.filter((p) => picked.brand.includes(p.brand));
     if (picked.cat.length) out = out.filter((p) => picked.cat.includes(p.cat));
+    if (picked.sub.length) out = out.filter((p) => picked.sub.includes(p.sub));
+    if (picked.material.length)
+      out = out.filter((p) => picked.material.includes(p.material));
+    if (picked.size.length)
+      out = out.filter((p) => picked.size.includes(p.size));
+    if (stock) out = out.filter((p) => p.stock > 0);
     if (price.from) out = out.filter((p) => p.price >= Number(price.from));
     if (price.to) out = out.filter((p) => p.price <= Number(price.to));
+    // вес: числовой диапазон в килограммах
+    const wFrom = weight.from === "" ? WEIGHT_MIN : Number(weight.from);
+    const wTo = weight.to === "" ? WEIGHT_MAX : Number(weight.to);
+    if (wFrom > WEIGHT_MIN || wTo < WEIGHT_MAX)
+      out = out.filter((p) => p.weightKg >= wFrom && p.weightKg <= wTo);
     if (sort === "cheap") out.sort((a, b) => a.price - b.price);
     if (sort === "expensive") out.sort((a, b) => b.price - a.price);
     if (sort === "sale") out.sort((a, b) => discountOf(b) - discountOf(a));
     if (sort === "new") out.sort((a, b) => b.id - a.id);
     return out;
-  }, [q, slug, picked, price, sort]);
+  }, [q, slug, picked, price, weight, stock, sort]);
 
   const toggle = (group, value) =>
-    updatePicked((p) => ({
-      ...p,
-      [group]: p[group].includes(value)
-        ? p[group].filter((v) => v !== value)
-        : [...p[group], value],
+    updatePicked((p) => {
+      const next = {
+        ...p,
+        [group]: p[group].includes(value)
+          ? p[group].filter((v) => v !== value)
+          : [...p[group], value],
+      };
+      // категория и подкатегория связаны: меняем категорию - убираем чужие подкатегории
+      if (group === "cat") {
+        const cats = next.cat.length ? next.cat : [];
+        next.sub = p.sub.filter((sc) =>
+          cats.some((c) => (SUBCATS_BY_CAT[c] || []).includes(sc)),
+        );
+      }
+      return next;
+    });
+
+  // Вес: числовой диапазон в килограммах (для ползунка и полей «от/до»)
+  const numOr = (v, fallback) => {
+    const n = Number(v);
+    return Number.isFinite(n)
+      ? Math.min(WEIGHT_MAX, Math.max(WEIGHT_MIN, n))
+      : fallback;
+  };
+  const wFrom =
+    editWeight.from === "" ? WEIGHT_MIN : numOr(editWeight.from, WEIGHT_MIN);
+  const wTo =
+    editWeight.to === "" ? WEIGHT_MAX : numOr(editWeight.to, WEIGHT_MAX);
+
+  // Ползунок и поля работают с одним диапазоном: пустое значение = граница
+  const setWeightRange = (from, to) =>
+    updateWeight(() => ({
+      from: from <= WEIGHT_MIN ? "" : String(Number(from.toFixed(2))),
+      to: to >= WEIGHT_MAX ? "" : String(Number(to.toFixed(2))),
     }));
 
   // Выбор линейки: снимаем бренды, которых в ней нет.
@@ -213,24 +322,60 @@ export default function Catalog() {
         ? p.collection.filter((v) => v !== id)
         : [...p.collection, id];
       const brands = brandsByCollection[id] || new Set();
+      const nextBrand = next.length
+        ? p.brand.filter((b) => brands.has(b))
+        : p.brand;
+      const allowedSubs = new Set(
+        nextBrand.flatMap((b) => BRAND_SUBCATS[b] || []),
+      );
       return {
         ...p,
         collection: next,
-        brand: next.length ? p.brand.filter((b) => brands.has(b)) : p.brand,
+        brand: nextBrand,
+        sub: p.sub.filter((sc) => allowedSubs.has(sc)),
       };
     });
   };
 
   // Выбор бренда: снимаем линейки, в которых его нет.
+  // Выбор подкатегории: подтягивает её бренд и категорию.
+  const toggleSub = (sub) => {
+    const brands = brandsBySub[sub] || [];
+    const cats = Object.entries(SUBCATS_BY_CAT)
+      .filter(([, subs]) => subs.includes(sub))
+      .map(([c]) => c);
+    updatePicked((p) => {
+      const nextSub = p.sub.includes(sub)
+        ? p.sub.filter((v) => v !== sub)
+        : [...p.sub, sub];
+      if (!nextSub.length) {
+        return { ...p, sub: nextSub };
+      }
+      // бренд подкатегории должен совпадать с выбранным
+      const nextBrand = brands.filter((b) => p.brand.includes(b));
+      const addBrand = nextBrand.length ? [] : brands.slice(0, 1);
+      return {
+        ...p,
+        sub: nextSub,
+        brand: [...p.brand, ...addBrand],
+        cat: cats,
+      };
+    });
+  };
+
+  // Выбор бренда: снимает линейки, в которых его нет.
   const toggleBrand = (brand) => {
     updatePicked((p) => {
       const next = p.brand.includes(brand)
         ? p.brand.filter((v) => v !== brand)
         : [...p.brand, brand];
       const collections = collectionsByBrand[brand] || new Set();
+      // подкатегории остаются только у выбранных брендов
+      const allowedSubs = new Set(next.flatMap((b) => BRAND_SUBCATS[b] || []));
       return {
         ...p,
         brand: next,
+        sub: p.sub.filter((sc) => allowedSubs.has(sc)),
         collection: next.length
           ? p.collection.filter((c) => collections.has(c))
           : p.collection,
@@ -240,26 +385,49 @@ export default function Catalog() {
 
   // Сброс фильтров - с подтверждением, чтобы случайный клик не снёс подборку.
   // Заодно закрываем все раскрытые группы фильтров.
-  const reset = (ask = true) => {
-    if (ask && !window.confirm("Сбросить все выбранные фильтры?")) return;
-    const empty = { collection: [], cat: [], brand: [], type: [], stock: [] };
+  const doReset = () => {
+    const empty = {
+      collection: [],
+      cat: [],
+      sub: [],
+      brand: [],
+      material: [],
+      size: [],
+    };
     setPicked(empty);
     setPrice({ from: "", to: "" });
-    if (draft) setDraft({ picked: empty, price: { from: "", to: "" } });
+    setWeight({ from: "", to: "" });
+    setStock(false);
+    if (draft)
+      setDraft({
+        picked: empty,
+        price: { from: "", to: "" },
+        weight: { from: "", to: "" },
+        stock: false,
+      });
     setParams({});
-    // после сброса открыта только «Линейка», остальные группы закрыты
-    setOpenGroups(["collection"]);
+    // после сброса открыта только «Категория», остальные группы закрыты
+    setOpenGroups(["cat"]);
+  };
+
+  // Диалог подтверждения в стиле сайта (вместо браузерного alert)
+  const [confirmReset, setConfirmReset] = useState(false);
+  const reset = (ask = true) => {
+    if (ask) setConfirmReset(true);
+    else doReset();
   };
 
   // Панель фильтров на телефоне: правки копятся, «Применить» фиксирует их
   const openFilters = () => {
     setFiltersOpen(true);
-    setDraft({ picked, price });
+    setDraft({ picked, price, weight, stock });
   };
   const applyFilters = () => {
     if (draft) {
       setPicked(draft.picked);
       setPrice(draft.price);
+      setWeight(draft.weight);
+      setStock(draft.stock);
     }
     setDraft(null);
     setFiltersOpen(false);
@@ -317,9 +485,108 @@ export default function Catalog() {
                 </div>
               </div>
 
-              {/* Линейка - первый уровень разделения каталога */}
+              {/* Категория — первый фильтр, внутри него вложена подкатегория */}
+              <div
+                className={`filters__group${openGroups.includes("cat") ? " is-open" : ""}`}
+                data-group="cat"
+              >
+                <button
+                  className="filters__label"
+                  onClick={() => toggleGroup("cat")}
+                >
+                  Категория<i>+</i>
+                </button>
+                <div className="filters__list">
+                  {SUBCATEGORIES.map((c) => (
+                    <label key={c}>
+                      <input
+                        type="checkbox"
+                        checked={editPicked.cat.includes(c)}
+                        onChange={() => toggle("cat", c)}
+                      />
+                      {c}
+                    </label>
+                  ))}
+
+                  {/* вложенный уровень: подкатегория внутри категории */}
+                  <div
+                    className={`filters__nested${openGroups.includes("sub") ? " is-open" : ""}`}
+                  >
+                    <button
+                      className="filters__nested-label"
+                      onClick={() => toggleGroup("sub")}
+                    >
+                      Подкатегория<i>+</i>
+                    </button>
+                    {!editPicked.brand.length && (
+                      <p className="filters__nested-hint">
+                        Подкатегории привязаны к бренду и линейке, выберите их
+                        ниже, чтобы уточнить подбор.
+                      </p>
+                    )}
+                    <div className="filters__nested-list">
+                      {subcatsInScope.map((sc) => {
+                        const allowed = subcatAllowed(sc);
+                        return (
+                          <label
+                            key={sc}
+                            className={allowed ? "" : "is-disabled"}
+                            title={subcatHint(sc)}
+                          >
+                            <input
+                              type="checkbox"
+                              disabled={!allowed}
+                              checked={editPicked.sub.includes(sc)}
+                              onChange={() => toggleSub(sc)}
+                            />
+                            {sc}
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Бренд — подкатегории закреплены за ним */}
+              <div
+                className={`filters__group${openGroups.includes("brand") ? " is-open" : ""}`}
+                data-group="brand"
+              >
+                <button
+                  className="filters__label"
+                  onClick={() => toggleGroup("brand")}
+                >
+                  Бренд<i>+</i>
+                </button>
+                <div className="filters__list">
+                  {BRANDS.map((b) => {
+                    const allowed = brandAllowed(b);
+                    return (
+                      <label
+                        key={b}
+                        className={allowed ? "" : "is-disabled"}
+                        title={
+                          allowed ? "" : "Этого бренда нет в выбранных линейках"
+                        }
+                      >
+                        <input
+                          type="checkbox"
+                          disabled={!allowed}
+                          checked={editPicked.brand.includes(b)}
+                          onChange={() => toggleBrand(b)}
+                        />
+                        {b}
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Линейка — связана с брендом */}
               <div
                 className={`filters__group${openGroups.includes("collection") ? " is-open" : ""}`}
+                data-group="collection"
               >
                 <button
                   className="filters__label"
@@ -355,44 +622,11 @@ export default function Catalog() {
                 </div>
               </div>
 
-              {/* Бренд — сразу под линейкой, связан с ней */}
-              <div
-                className={`filters__group${openGroups.includes("brand") ? " is-open" : ""}`}
-              >
-                <button
-                  className="filters__label"
-                  onClick={() => toggleGroup("brand")}
-                >
-                  Бренд<i>+</i>
-                </button>
-                <div className="filters__list">
-                  {BRANDS.map((b) => {
-                    const allowed = brandAllowed(b);
-                    return (
-                      <label
-                        key={b}
-                        className={allowed ? "" : "is-disabled"}
-                        title={
-                          allowed ? "" : "Этого бренда нет в выбранных линейках"
-                        }
-                      >
-                        <input
-                          type="checkbox"
-                          disabled={!allowed}
-                          checked={editPicked.brand.includes(b)}
-                          onChange={() => toggleBrand(b)}
-                        />
-                        {b}
-                      </label>
-                    );
-                  })}
-                </div>
-              </div>
-
               {GROUPS.map((g) => (
                 <div
                   className={`filters__group${openGroups.includes(g.key) ? " is-open" : ""}`}
                   key={g.key}
+                  data-group={g.key}
                 >
                   <button
                     className="filters__label"
@@ -402,7 +636,74 @@ export default function Catalog() {
                     <i>+</i>
                   </button>
 
-                  {g.price ? (
+                  {g.weight ? (
+                    <div className="filters__weight">
+                      <RangeSlider
+                        min={WEIGHT_MIN}
+                        max={WEIGHT_MAX}
+                        step={0.1}
+                        value={[wFrom, wTo]}
+                        onChange={([a, b]) => setWeightRange(a, b)}
+                        label="Вес"
+                        format={(v) => `${v} кг`}
+                      />
+                      <input
+                        className="filters__weight-num"
+                        type="number"
+                        inputMode="decimal"
+                        placeholder="от"
+                        min={WEIGHT_MIN}
+                        max={WEIGHT_MAX}
+                        step={0.1}
+                        value={editWeight.from}
+                        onChange={(e) =>
+                          updateWeight((w) => ({ ...w, from: e.target.value }))
+                        }
+                        onBlur={(e) => {
+                          // «от» не может быть больше «до»
+                          const v = Number(e.target.value);
+                          if (!Number.isFinite(v)) return;
+                          const limit = wTo === "" ? WEIGHT_MAX : Number(wTo);
+                          updateWeight((w) => ({
+                            ...w,
+                            from:
+                              v > limit
+                                ? String(Number(limit.toFixed(2)))
+                                : w.from,
+                          }));
+                        }}
+                        aria-label="Вес от"
+                      />
+                      <input
+                        className="filters__weight-num"
+                        type="number"
+                        inputMode="decimal"
+                        placeholder="до"
+                        min={WEIGHT_MIN}
+                        max={WEIGHT_MAX}
+                        step={0.1}
+                        value={editWeight.to}
+                        onChange={(e) =>
+                          updateWeight((w) => ({ ...w, to: e.target.value }))
+                        }
+                        onBlur={(e) => {
+                          // «до» не может быть меньше «от»
+                          const v = Number(e.target.value);
+                          if (!Number.isFinite(v)) return;
+                          const limit =
+                            wFrom === "" ? WEIGHT_MIN : Number(wFrom);
+                          updateWeight((w) => ({
+                            ...w,
+                            to:
+                              v < limit
+                                ? String(Number(limit.toFixed(2)))
+                                : w.to,
+                          }));
+                        }}
+                        aria-label="Вес до"
+                      />
+                    </div>
+                  ) : g.price ? (
                     <div className="filters__price">
                       <input
                         placeholder="от"
@@ -448,6 +749,29 @@ export default function Catalog() {
                   )}
                 </div>
               ))}
+
+              {/* Наличие — один boolean-чекбокс: только товары со склада */}
+              <div
+                className={`filters__group${openGroups.includes("stock") ? " is-open" : ""}`}
+                data-group="stock"
+              >
+                <button
+                  className="filters__label"
+                  onClick={() => toggleGroup("stock")}
+                >
+                  Наличие<i>+</i>
+                </button>
+                <div className="filters__list">
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={editStock}
+                      onChange={() => updateStock((v) => !v)}
+                    />
+                    В наличии
+                  </label>
+                </div>
+              </div>
 
               {/* На телефоне изменения фильтров подтверждаются кнопкой */}
               <div className="filters__apply-bar">
@@ -553,6 +877,20 @@ export default function Catalog() {
           </div>
         </div>
       </section>
+
+      {confirmReset && (
+        <ConfirmDialog
+          title="Сбросить фильтры?"
+          message="Все выбранные категории, бренды, линейки и параметры будут сняты."
+          confirmText="Сбросить"
+          cancelText="Оставить"
+          onConfirm={() => {
+            setConfirmReset(false);
+            doReset();
+          }}
+          onCancel={() => setConfirmReset(false)}
+        />
+      )}
     </>
   );
 }

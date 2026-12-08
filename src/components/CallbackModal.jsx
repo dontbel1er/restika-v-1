@@ -4,6 +4,7 @@ const METHODS = [
   {
     id: "phone",
     label: "Телефон",
+    dative: "телефону",
     hint: "Перезвоним в рабочее время",
     placeholder: "+7 900 000-00-00",
     type: "tel",
@@ -11,6 +12,7 @@ const METHODS = [
   {
     id: "email",
     label: "E-mail",
+    dative: "почте",
     hint: "Пришлём ответ на почту",
     placeholder: "ivan@company.ru",
     type: "email",
@@ -18,6 +20,7 @@ const METHODS = [
   {
     id: "telegram",
     label: "Telegram",
+    dative: "Telegram",
     hint: "Напишем вам в Telegram",
     placeholder: "@username",
     type: "text",
@@ -104,8 +107,7 @@ export default function CallbackModal({ onClose }) {
           <div className="modal__done">
             <h3 id="modal-title">Запрос принят</h3>
             <p>
-              Мы свяжемся с вами по {current.label.toLowerCase()} —{" "}
-              {values[method].trim()}.
+              Мы свяжемся с вами по {current.dative}: {values[method].trim()}.
             </p>
             <button className="btn" onClick={onClose}>
               Понятно
@@ -115,7 +117,7 @@ export default function CallbackModal({ onClose }) {
           <form onSubmit={onSubmit}>
             <h3 id="modal-title">Запросить обратную связь</h3>
             <p className="modal__lead">
-              Выберите удобный способ — напишем или перезвоним и ответим по
+              Выберите удобный способ: напишем или перезвоним и ответим по
               прайсу и срокам отгрузки.
             </p>
 

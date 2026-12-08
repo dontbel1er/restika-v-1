@@ -33,7 +33,7 @@ const snap = () =>
 log.push({ step: "старт", ...(await snap()) });
 
 // раскрываем группу «Линейка» и выбираем две линейки
-const lineyka = page.locator(".filters__group", { hasText: "Линейка" }).first();
+const lineyka = page.locator('.filters__group[data-group="collection"]');
 if (!(await lineyka.evaluate((el) => el.classList.contains("is-open")))) {
   await lineyka.locator(".filters__label").click();
   await page.waitForTimeout(300);
@@ -48,7 +48,7 @@ log.push({ step: "выбраны две линейки", ...(await snap()) });
 await page.screenshot({ path: `${OUT}/catalog-collections.png` });
 
 // добавляем категорию — пересечение с линейками
-const cat = page.locator(".filters__group", { hasText: "Категория" }).first();
+const cat = page.locator('.filters__group[data-group="cat"]');
 await cat.locator(".filters__label").click();
 await page.waitForTimeout(300);
 if (!(await cat.evaluate((el) => el.classList.contains("is-open")))) {
@@ -65,8 +65,10 @@ await page.locator(".catalog__chip").first().click();
 await page.waitForTimeout(400);
 log.push({ step: "снят первый чип", ...(await snap()) });
 
-// сброс фильтров
+// сброс фильтров: сперва подтверждение в диалоге сайта
 await page.locator(".filters__head button", { hasText: "Сбросить" }).click();
+await page.waitForTimeout(400);
+await page.locator(".modal__box--confirm button", { hasText: "Сбросить" }).click();
 await page.waitForTimeout(400);
 log.push({ step: "сброс фильтров", ...(await snap()) });
 

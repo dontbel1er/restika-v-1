@@ -599,6 +599,164 @@ export const PRODUCTS = [
   },
 ];
 
+/**
+ * Подкатегории (серии) внутри каждой категории: Milano, Infinito Black,
+ * For Seafood и так далее. Пока условные - уточним по прайсам поставщиков.
+ */
+export const SUBCATS_BY_CAT = {
+  "Столовые приборы": [
+    "Milano",
+    "Infinito Black",
+    "For Seafood",
+    "Hive Black Matt",
+    "Dinner",
+    "Settecento Black",
+    "Palace vintage stone washed",
+    "Специальные приборы",
+  ],
+  "Фарфор и керамическая посуда": [
+    "Milano",
+    "Milanezza",
+    "Puro",
+    "Classico",
+    "Ombra",
+    "Rialto",
+    "Sestriere",
+    "Blacky",
+    "Vergine",
+    "Adagio",
+    "Novecento",
+    "Poesia",
+    "Rocca",
+    "Tradizionale",
+  ],
+  "Барное и ресторанное стекло": [
+    "Vienna",
+    "Timeless",
+    "Lyre",
+    "Tokyo",
+    "Samba",
+    "Bellini",
+    "Noir",
+  ],
+  "Предметы сервировки": [
+    "Gourmet",
+    "Allure",
+    "Classic",
+    "Minimal",
+    "Silk",
+    "Chef",
+    "Prestige",
+  ],
+  "Барный инвентарь": [
+    "Mixology",
+    "Manhattan",
+    "Bar Tools",
+    "Shaker",
+  ],
+  "Кухонный инвентарь": [
+    "Profi",
+    "Chef Line",
+    "Steel",
+    "Gastro",
+    "Stockpot",
+    "Knife",
+  ],
+};
+
+/** Материал товара. */
+export const MATERIALS = [
+  "Нержавеющая сталь",
+  "Фарфор",
+  "Керамика",
+  "Стекло",
+  "Дерево",
+  "Пластик",
+];
+
+/** Границы веса для ползунка фильтра (кг). */
+export const WEIGHT_MIN = 0;
+export const WEIGHT_MAX = 10;
+
+/** Весовые диапазоны по категориям (условные значения). */
+const WEIGHT_RANGES = {
+  "Столовые приборы": [0.05, 0.45],
+  "Предметы сервировки": [0.2, 2.5],
+  "Барное и ресторанное стекло": [0.25, 1.8],
+  "Фарфор и керамическая посуда": [0.3, 4],
+  "Барный инвентарь": [0.6, 6],
+  "Кухонный инвентарь": [1.5, 10],
+};
+
+/** Размер товара (условные значения). */
+export const SIZES = ["маленький", "средний", "большой"];
+
+/**
+ * Подкатегории закреплены за брендами: одна и та же серия бывает
+ * у нескольких производителей. Связь жёсткая - подкатегорию нельзя
+ * выбрать, если её нет у выбранного бренда.
+ */
+export const BRAND_SUBCATS = {};
+
+// бренды каждой категории получают свой набор подкатегорий
+Object.entries(SUBCATS_BY_CAT).forEach(([cat, subs]) => {
+  const brands = [...new Set(PRODUCTS.filter((p) => p.cat === cat).map((p) => p.brand))];
+  brands.forEach((brand, i) => {
+    // каждому бренду - своя подкатегория, при нехватке - делят одну
+    const per = Math.ceil(subs.length / brands.length);
+    const own = [];
+    for (let k = 0; k < per; k++) {
+      const idx = (i * per + k) % subs.length;
+      if (!own.includes(subs[idx])) own.push(subs[idx]);
+    }
+    BRAND_SUBCATS[brand] = own;
+  });
+});
+
+// условные характеристики: подкатегория, материал, вес и размер
+PRODUCTS.forEach((p) => {
+  const own = BRAND_SUBCATS[p.brand] || [];
+  if (own.length) p.sub = own[p.id % own.length];
+
+  switch (p.cat) {
+    case "Столовые приборы":
+      p.material = "Нержавеющая сталь";
+      p.size = "маленький";
+      break;
+    case "Предметы сервировки":
+      p.material = p.id % 2 ? "Керамика" : "Стекло";
+      p.size = "маленький";
+      break;
+    case "Барное и ресторанное стекло":
+      p.material = "Стекло";
+      p.size = "средний";
+      break;
+    case "Фарфор и керамическая посуда":
+      p.material = p.id % 2 ? "Фарфор" : "Керамика";
+      p.size = "средний";
+      break;
+    case "Барный инвентарь":
+      p.material = p.id % 2 ? "Дерево" : "Нержавеющая сталь";
+      p.size = "большой";
+      break;
+    case "Кухонный инвентарь":
+      p.material = p.id % 3 === 0 ? "Пластик" : "Нержавеющая сталь";
+      p.size = "большой";
+      break;
+    default:
+      break;
+  }
+
+  // вес в килограммах - по диапазону категории, с небольшим разбросом
+  const [lo, hi] = WEIGHT_RANGES[p.cat] || [0.1, 10];
+  const spread = ((p.id * 37) % 100) / 100;
+  p.weightKg = Number((lo + (hi - lo) * spread).toFixed(2));
+  p.weight = `${p.weightKg.toFixed(2).replace(".", ",")} кг`;
+
+  // часть товаров уходит «под заказ» - чтобы фильтр «В наличии» был рабочим
+  if (p.id % 7 === 3) p.stock = 0;
+});
+
 export const BRAND_TILES = [
   { file: "686b40abf4475bf6bad4dbb0_logo_brand-40.jpg", name: "Cambro" },
   { file: "686b40abe37cb6196aeafe39_logo_brand-4.jpg", name: "Icel" },

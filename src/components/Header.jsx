@@ -219,7 +219,7 @@ function SmartSearch() {
             {cats.map((c) => (
               <li
                 key={c}
-                onClick={() => go(`/catalog?q=${encodeURIComponent(c)}`)}
+                onClick={() => go(`/catalog?cat=${encodeURIComponent(c)}`)}
               >
                 {c} <span>›</span>
               </li>
@@ -261,6 +261,7 @@ export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
   const headerRef = useRef(null);
   const [catOpen, setCatOpen] = useState(false);
 
@@ -367,9 +368,14 @@ export default function Header() {
           >
             <button
               className="header__cat-btn"
-              onClick={() => setCatOpen(true)}
+              onClick={() => {
+                // клик - сразу в каталог, наведение открывает выпадающий список
+                setCatOpen(false);
+                navigate("/catalog");
+              }}
               aria-expanded={catOpen}
               aria-haspopup="true"
+              title="Весь каталог"
             >
               Каталог
               <span className="header__cat-caret" aria-hidden="true">
@@ -386,7 +392,7 @@ export default function Header() {
                     <ul key={i}>
                       {col.map((c) => (
                         <li key={c}>
-                          <Link to={`/catalog?q=${encodeURIComponent(c)}`}>
+                          <Link to={`/catalog?cat=${encodeURIComponent(c)}`}>
                             {c}
                           </Link>
                         </li>
@@ -507,7 +513,9 @@ export default function Header() {
                 </li>
                 {SUBCATEGORIES.slice(0, 6).map((c) => (
                   <li key={c}>
-                    <Link to={`/catalog?q=${encodeURIComponent(c)}`}>{c}</Link>
+                    <Link to={`/catalog?cat=${encodeURIComponent(c)}`}>
+                      {c}
+                    </Link>
                   </li>
                 ))}
               </ul>

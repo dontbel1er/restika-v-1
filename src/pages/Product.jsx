@@ -47,6 +47,7 @@ export default function Product() {
             <div className="product-page__info">
               <div className="product-page__meta">
                 {p.brand} · {p.cat}
+                {p.sub && ` · ${p.sub}`}
               </div>
               <div className="product-page__price">
                 {discount > 0 && (
@@ -61,6 +62,28 @@ export default function Product() {
                   <span className="product__sale-badge">-{discount}%</span>
                 )}
               </div>
+              {(p.material || p.weight || p.size) && (
+                <ul className="product-page__specs">
+                  {p.material && (
+                    <li>
+                      <span>Материал</span>
+                      <b>{p.material}</b>
+                    </li>
+                  )}
+                  {p.weight && (
+                    <li>
+                      <span>Вес</span>
+                      <b>{p.weight}</b>
+                    </li>
+                  )}
+                  {p.size && (
+                    <li>
+                      <span>Размер</span>
+                      <b>{p.size}</b>
+                    </li>
+                  )}
+                </ul>
+              )}
               <p className="product-page__desc">
                 В наличии на складе в Новосибирске - {p.stock} шт. Отгрузка в
                 течение 1 рабочего дня, доставка по России. Для сетей и оптовых

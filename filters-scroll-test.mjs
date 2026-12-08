@@ -16,9 +16,11 @@ await page.waitForSelector('.filters')
 await page.waitForTimeout(500)
 
 const groups = page.locator('.filters__group')
-// раскрываем «Линейка», «Бренд», «Категория»
-for (const i of [0, 1, 2]) {
-  const g = groups.nth(i)
+// группы ищем по метке data-group - иначе поиск по тексту путает группы
+const groupByName = (name) => page.locator(`.filters__group[data-group="${name}"]`)
+// раскрываем «Категория», «Бренд», «Линейка»
+for (const name of ['cat', 'brand', 'collection']) {
+  const g = groupByName(name)
   const open = await g.evaluate((el) => el.classList.contains('is-open'))
   if (!open) await g.locator('.filters__label').click()
   await page.waitForTimeout(200)
@@ -46,7 +48,7 @@ await page.evaluate(() => {
   el.scrollTop = el.scrollHeight
 })
 await page.waitForTimeout(400)
-const last = groups.nth(5)
+const last = groupByName('stock')
 const box = await last.locator('.filters__label').boundingBox()
 const inViewport = box ? box.y >= 0 && box.y + box.height <= 900 : false
 log.push({ step: '2. десктоп: «Наличие» после прокрутки колонки', вЭкране: inViewport, y: box ? Math.round(box.y) : null })
@@ -74,8 +76,9 @@ await m.click('.filters-toggle')
 await m.waitForTimeout(400)
 
 const mgroups = m.locator('.filters__group')
-for (const i of [0, 1]) {
-  const g = mgroups.nth(i)
+const mgroupByName = (name) => m.locator(`.filters__group[data-group="${name}"]`)
+for (const name of ['cat', 'brand']) {
+  const g = mgroupByName(name)
   const open = await g.evaluate((el) => el.classList.contains('is-open'))
   if (!open) await g.locator('.filters__label').click()
   await m.waitForTimeout(200)
@@ -96,17 +99,17 @@ await m.evaluate(() => {
   window.scrollTo(0, el.offsetTop + el.offsetHeight - window.innerHeight + 60)
 })
 await m.waitForTimeout(400)
-const mbox = await mgroups.nth(5).locator('.filters__label').boundingBox()
+const mbox = await mgroupByName('stock').locator('.filters__label').boundingBox()
 log.push({
   step: '5. мобильный: «Наличие» доступна после прокрутки страницы',
   вЭкране: mbox ? mbox.y >= 0 && mbox.y + mbox.height <= 844 : false,
   y: mbox ? Math.round(mbox.y) : null,
 })
-await mgroups.nth(5).locator('.filters__label').click()
+await mgroupByName('stock').locator('.filters__label').click()
 await m.waitForTimeout(300)
 log.push({
   step: '6. мобильный: «Наличие» раскрылась',
-  открыта: await mgroups.nth(5).evaluate((el) => el.classList.contains('is-open')),
+  открыта: await mgroupByName('stock').evaluate((el) => el.classList.contains('is-open')),
 })
 await m.screenshot({ path: `${OUT}/filters-scroll-mobile.png` })
 

@@ -66,7 +66,12 @@ const modesWork = await page.evaluate(() => ({
   ),
   линеек: document.querySelectorAll('.filters__thumb').length,
 }))
-// выбираем линейку — товаров должно стать меньше
+// раскрываем «Линейка» и выбираем линейку — товаров должно стать меньше
+const lineyka = page.locator('.filters__group[data-group="collection"]')
+if (!(await lineyka.evaluate((el) => el.classList.contains('is-open')))) {
+  await lineyka.locator('.filters__label').click()
+  await page.waitForTimeout(400)
+}
 const beforePick = await page.locator('.product').count()
 await page.locator('.filters__thumb').first().click()
 await page.waitForTimeout(400)

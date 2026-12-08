@@ -28,27 +28,32 @@ const state = async () => {
   return out
 }
 
+// группы ищем по метке data-group - иначе поиск по тексту путает группы
+// (например, «Бренд» встречается в подсказке про подкатегории)
+const groupByName = (name) =>
+  page.locator(`.filters__group[data-group="${name}"]`)
+
 log.push({ step: '1. старт', группы: await state() })
 
 // раскрываем «Бренд» - «Линейка» должна остаться открытой
-await groups.nth(1).locator('.filters__label').click()
+await groupByName('brand').locator('.filters__label').click()
 await page.waitForTimeout(300)
 log.push({ step: '2. раскрыт «Бренд»', группы: await state() })
 
 // раскрываем «Категория»
-await groups.nth(2).locator('.filters__label').click()
+await groupByName('cat').locator('.filters__label').click()
 await page.waitForTimeout(300)
 const s3 = await state()
 log.push({ step: '3. раскрыта «Категория»', группы: s3, открытых: s3.filter((g) => g.открыта).length })
 
 // и «Наличие»
-await groups.nth(5).locator('.filters__label').click()
+await groupByName('stock').locator('.filters__label').click()
 await page.waitForTimeout(300)
 const s4 = await state()
 log.push({ step: '4. раскрыто «Наличие»', открытых: s4.filter((g) => g.открыта).length })
 
 // закрываем «Бренд» - остальные должны остаться открытыми
-await groups.nth(1).locator('.filters__label').click()
+await groupByName('brand').locator('.filters__label').click()
 await page.waitForTimeout(300)
 const s5 = await state()
 log.push({ step: '5. «Бренд» закрыт', группы: s5, открытых: s5.filter((g) => g.открыта).length })

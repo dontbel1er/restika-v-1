@@ -75,6 +75,7 @@ export default function ProductCard({
         <div className="product__meta">
           <span>{p.brand}</span>
           <span>· {p.cat}</span>
+          {p.sub && <span>· {p.sub}</span>}
           {extra && <span>· {extra}</span>}
         </div>
 
