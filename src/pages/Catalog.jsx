@@ -7,7 +7,6 @@ import {
 } from "react-router-dom";
 import {
   BRANDS,
-  BRAND_SUBCATS,
   CATEGORIES,
   COLLECTIONS,
   MATERIALS,
@@ -182,27 +181,64 @@ export default function Catalog() {
     return acc;
   }, []);
 
-  // Подкатегории в выбранных категориях (если категория выбрана - только её).
-  // Подкатегория -> бренды, у которых она есть (обратная к BRAND_SUBCATS).
-  const brandsBySub = useMemo(() => {
+  // Подкатегории в выбранных категориях. Недоступные тоже показываем -
+  // с подсказкой, почему их нельзя выбрать.
+  const subcatsInScope = useMemo(() => {
+    const cats = editPicked.cat;
+    const all = cats.length
+      ? [...new Set(cats.flatMap((c) => SUBCATS_BY_CAT[c] || []))]
+      : [...new Set(Object.values(SUBCATS_BY_CAT).flat())];
+    // серию показываем, только если в выбранных категориях есть товары
+    // с этой серией - иначе выбор даёт пустой список
+    const live = new Set(
+      PRODUCTS.filter(
+        (p) => p.sub && (!cats.length || cats.includes(p.cat)),
+      ).map((p) => p.sub),
+    );
+    return all.filter((sc) => live.has(sc)).sort();
+  }, [editPicked.cat]);
+
+  // Сколько товаров у серии - по этим данным считаем, какие бренды
+  // и линейки доступны внутри выбранной серии.
+  const countBySub = useMemo(() => {
     const acc = {};
-    Object.entries(BRAND_SUBCATS).forEach(([brand, subs]) => {
+    PRODUCTS.forEach((p) => {
+      if (!p.sub) return;
+      acc[p.sub] = (acc[p.sub] || 0) + 1;
+    });
+    return acc;
+  }, []);
+
+  // Бренды, у которых есть товары в выбранных сериях.
+  const brandsWithSub = useMemo(() => {
+    const acc = {};
+    PRODUCTS.forEach((p) => {
+      if (!p.sub) return;
+      (acc[p.sub] = acc[p.sub] || new Set()).add(p.brand);
+    });
+    return acc;
+  }, []);
+
+  // Категории, которым принадлежит подкатегория (обратная к SUBCATS_BY_CAT).
+  const catsBySub = useMemo(() => {
+    const acc = {};
+    Object.entries(SUBCATS_BY_CAT).forEach(([cat, subs]) => {
       subs.forEach((sc) => {
-        (acc[sc] = acc[sc] || []).push(brand);
+        (acc[sc] = acc[sc] || []).push(cat);
       });
     });
     return acc;
   }, []);
 
-  // Подкатегории в выбранных категориях. Недоступные тоже показываем -
-  // с подсказкой, почему их нельзя выбрать.
-  const subcatsInScope = useMemo(() => {
-    const cats = editPicked.cat;
-    if (!cats.length) {
-      return [...new Set(Object.values(SUBCATS_BY_CAT).flat())].sort();
-    }
-    return [...new Set(cats.flatMap((c) => SUBCATS_BY_CAT[c] || []))].sort();
-  }, [editPicked.cat]);
+  // Бренды, у которых есть выбранная подкатегория: считаем по товарам.
+  const brandsBySub = useMemo(() => {
+    const acc = {};
+    PRODUCTS.forEach((p) => {
+      if (!p.sub) return;
+      (acc[p.sub] = acc[p.sub] || new Set()).add(p.brand);
+    });
+    return acc;
+  }, []);
 
   // Активна линейка: в ней есть хотя бы один из выбранных брендов (или бренды не выбраны).
   const collectionAllowed = (id) => {
@@ -211,29 +247,52 @@ export default function Catalog() {
     return !!brands && editPicked.brand.some((b) => brands.has(b));
   };
 
-  // Активна подкатегория: нужен выбранный бренд, у которого она есть.
+  // Активна подкатегория: она принадлежит выбранной категории.
   const subcatAllowed = (sub) => {
-    if (!editPicked.brand.length) return false;
-    return (brandsBySub[sub] || []).some((b) => editPicked.brand.includes(b));
+    const cats = catsBySub[sub] || [];
+    if (!editPicked.cat.length) return false;
+    return cats.some((c) => editPicked.cat.includes(c));
   };
 
   // Почему подкатегорию нельзя выбрать - показываем подсказкой.
   const subcatHint = (sub) => {
-    if (!editPicked.brand.length) {
-      return "Сначала выберите линейку и бренд";
+    if (!editPicked.cat.length) {
+      return "Сначала выберите категорию";
     }
-    const has = (brandsBySub[sub] || []).some((b) =>
-      editPicked.brand.includes(b),
-    );
-    return has ? "" : "Нет такой подкатегории в выбранных брендах";
+    return subcatAllowed(sub)
+      ? ""
+      : "Подкатегория относится к другой категории";
   };
 
-  // Активен бренд: он есть хотя бы в одной из выбранных линеек (или линейки не выбраны).
+  // Активен бренд: он есть хотя бы в одной из выбранных линеек (или линейки
+  // не выбраны) и у него есть товары в выбранных сериях.
   const brandAllowed = (brand) => {
-    if (!editPicked.collection.length) return true;
-    return editPicked.collection.some((id) =>
-      brandsByCollection[id]?.has(brand),
-    );
+    if (editPicked.collection.length) {
+      const inLine = editPicked.collection.some((id) =>
+        brandsByCollection[id]?.has(brand),
+      );
+      if (!inLine) return false;
+    }
+    if (editPicked.sub.length) {
+      const inSub = editPicked.sub.some((sc) => brandsWithSub[sc]?.has(brand));
+      if (!inSub) return false;
+    }
+    return true;
+  };
+
+  // Почему бренд недоступен - показываем подсказкой.
+  const brandHint = (brand) => {
+    if (editPicked.sub.length) {
+      const inSub = editPicked.sub.some((sc) => brandsWithSub[sc]?.has(brand));
+      if (!inSub) return "Нет таких товаров в выбранных подкатегориях";
+    }
+    if (editPicked.collection.length) {
+      const inLine = editPicked.collection.some((id) =>
+        brandsByCollection[id]?.has(brand),
+      );
+      if (!inLine) return "Этого бренда нет в выбранных линейках";
+    }
+    return "";
   };
 
   const list = useMemo(() => {
@@ -325,14 +384,15 @@ export default function Catalog() {
       const nextBrand = next.length
         ? p.brand.filter((b) => brands.has(b))
         : p.brand;
-      const allowedSubs = new Set(
-        nextBrand.flatMap((b) => BRAND_SUBCATS[b] || []),
+      // серии, которых в выбранных линейках нет, отпадают
+      const nextSub = p.sub.filter((sc) =>
+        nextBrand.some((b) => brandsWithSub[sc]?.has(b)),
       );
       return {
         ...p,
         collection: next,
         brand: nextBrand,
-        sub: p.sub.filter((sc) => allowedSubs.has(sc)),
+        sub: nextSub,
       };
     });
   };
@@ -340,10 +400,8 @@ export default function Catalog() {
   // Выбор бренда: снимаем линейки, в которых его нет.
   // Выбор подкатегории: подтягивает её бренд и категорию.
   const toggleSub = (sub) => {
-    const brands = brandsBySub[sub] || [];
-    const cats = Object.entries(SUBCATS_BY_CAT)
-      .filter(([, subs]) => subs.includes(sub))
-      .map(([c]) => c);
+    const brands = [...(brandsBySub[sub] || [])];
+    const cats = catsBySub[sub] || [];
     updatePicked((p) => {
       const nextSub = p.sub.includes(sub)
         ? p.sub.filter((v) => v !== sub)
@@ -351,14 +409,18 @@ export default function Catalog() {
       if (!nextSub.length) {
         return { ...p, sub: nextSub };
       }
-      // бренд подкатегории должен совпадать с выбранным
-      const nextBrand = brands.filter((b) => p.brand.includes(b));
-      const addBrand = nextBrand.length ? [] : brands.slice(0, 1);
+      // категория серии добавляется к выбранным
+      const nextCat = [...p.cat];
+      cats.forEach((c) => {
+        if (!nextCat.includes(c)) nextCat.push(c);
+      });
+      // бренды без выбранной серии отпадают
+      const nextBrand = p.brand.filter((b) => brands.includes(b));
       return {
         ...p,
         sub: nextSub,
-        brand: [...p.brand, ...addBrand],
-        cat: cats,
+        cat: nextCat,
+        brand: nextBrand,
       };
     });
   };
@@ -370,12 +432,12 @@ export default function Catalog() {
         ? p.brand.filter((v) => v !== brand)
         : [...p.brand, brand];
       const collections = collectionsByBrand[brand] || new Set();
-      // подкатегории остаются только у выбранных брендов
-      const allowedSubs = new Set(next.flatMap((b) => BRAND_SUBCATS[b] || []));
+      // серии, которых у выбранного бренда нет, отпадают
+      const nextSub = p.sub.filter((sc) => brandsWithSub[sc]?.has(brand));
       return {
         ...p,
         brand: next,
-        sub: p.sub.filter((sc) => allowedSubs.has(sc)),
+        sub: nextSub,
         collection: next.length
           ? p.collection.filter((c) => collections.has(c))
           : p.collection,
@@ -446,7 +508,7 @@ export default function Catalog() {
   );
 
   return (
-    <>
+    <div className="catalog-page">
       <div className="container page-head">
         <div className="breadcrumbs">
           <Link to="/" className="breadcrumbs__home" aria-label="На главную">
@@ -518,15 +580,16 @@ export default function Catalog() {
                     >
                       Подкатегория<i>+</i>
                     </button>
-                    {!editPicked.brand.length && (
+                    {!editPicked.cat.length && (
                       <p className="filters__nested-hint">
-                        Подкатегории привязаны к бренду и линейке, выберите их
-                        ниже, чтобы уточнить подбор.
+                        Подкатегории относятся к категории, выберите её выше,
+                        чтобы уточнить подбор.
                       </p>
                     )}
                     <div className="filters__nested-list">
                       {subcatsInScope.map((sc) => {
                         const allowed = subcatAllowed(sc);
+                        const n = countBySub[sc] || 0;
                         return (
                           <label
                             key={sc}
@@ -540,6 +603,7 @@ export default function Catalog() {
                               onChange={() => toggleSub(sc)}
                             />
                             {sc}
+                            <span className="filters__count">{n}</span>
                           </label>
                         );
                       })}
@@ -566,9 +630,7 @@ export default function Catalog() {
                       <label
                         key={b}
                         className={allowed ? "" : "is-disabled"}
-                        title={
-                          allowed ? "" : "Этого бренда нет в выбранных линейках"
-                        }
+                        title={brandHint(b)}
                       >
                         <input
                           type="checkbox"
@@ -891,6 +953,6 @@ export default function Catalog() {
           onCancel={() => setConfirmReset(false)}
         />
       )}
-    </>
+    </div>
   );
 }

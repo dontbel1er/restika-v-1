@@ -23,7 +23,7 @@ export default function Product() {
     : 0;
 
   return (
-    <>
+    <div className="paper-page">
       <div className="container page-head">
         <div className="breadcrumbs">
           <Link
@@ -103,6 +103,6 @@ export default function Product() {
           </div>
         </div>
       </section>
-    </>
+    </div>
   );
 }

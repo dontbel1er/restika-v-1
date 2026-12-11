@@ -12,7 +12,7 @@ import Product from "./pages/Product";
 import AboutPage from "./pages/About";
 import ReviewsPage from "./pages/Reviews";
 import ContactsPage from "./pages/Contacts";
-import ProjectsPage from "./pages/Projects";
+import PortfolioPage from "./pages/Portfolio";
 import NewsPage from "./pages/News";
 import { CartProvider } from "./context/CartContext";
 import { WishlistProvider } from "./context/WishlistContext";
@@ -59,7 +59,7 @@ export default function App() {
               <Route path="/about" element={<AboutPage />} />
               <Route path="/reviews" element={<ReviewsPage />} />
               <Route path="/contacts" element={<ContactsPage />} />
-              <Route path="/projects" element={<ProjectsPage />} />
+              <Route path="/portfolio" element={<PortfolioPage />} />
               <Route path="/news" element={<NewsPage />} />
               <Route path="*" element={<Home />} />
             </Routes>

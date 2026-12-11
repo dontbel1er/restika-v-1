@@ -1,22 +1,22 @@
 import { Link } from "react-router-dom";
-import { NEWS, PROJECTS, REVIEWS } from "../data";
+import { NEWS, PORTFOLIO, REVIEWS } from "../data";
 
-export function Projects({ titleTag: Title = "h2" }) {
-  const p = PROJECTS[0];
+export function Portfolio({ titleTag: Title = "h2" }) {
+  const p = PORTFOLIO[0];
   return (
-    <section className="section section--white" id="project">
+    <section className="section section--white" id="portfolio">
       <div className="container">
         <div className="section__head">
-          <Title>Проекты</Title>
+          <Title>Портфолио</Title>
         </div>
 
-        <div className="projects">
+        <div className="portfolio">
           <div
-            className="project__media"
+            className="portfolio__media"
             style={{ backgroundImage: `url(${p.img})` }}
           />
-          <div className="project__body">
-            <span className="project__date">{p.date}</span>
+          <div className="portfolio__body">
+            <span className="portfolio__date">{p.date}</span>
             <h3>{p.title}</h3>
             <Link to="/catalog" className="btn">
               {p.cta}

@@ -313,7 +313,7 @@ export default function Header() {
     ["О нас", "/about"],
     ["Отзывы", "/reviews"],
     ["FAQ", "/#faq"],
-    ["Проекты", "/projects"],
+    ["Портфолио", "/portfolio"],
     ["Контакты", "/contacts"],
     ["Новости", "/news"],
   ];
@@ -422,7 +422,7 @@ export default function Header() {
             )}
           </div>
 
-          <NavLink to="/projects">Проекты</NavLink>
+          <NavLink to="/portfolio">Портфолио</NavLink>
           <NavLink to="/contacts">Контакты</NavLink>
           <NavLink to="/news">Новости</NavLink>
         </nav>

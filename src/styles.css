@@ -12,6 +12,9 @@
   --pad: 4%;
   --font: "Montserrat", sans-serif;
   --serif: "Newsreader", serif;
+  /* фактура мятой бумаги: полупрозрачные тени складок, цвет фона не меняет */
+  --paper: url("/img/paper-texture.png");
+  --paper-size: 300px 300px;
 }
 * {
   box-sizing: border-box;
@@ -533,6 +536,34 @@ ul {
 .section--white {
   background: #fff;
 }
+/* ---------- «Популярные товары»: фактура как в каталоге ---------- */
+/* Та же полупрозрачная фактура мятой бумаги, что на странице каталога
+   (`--paper`). Тени складок ложатся поверх цвета секции, поэтому
+   фон остаётся заданным (#FAF6F2), а не меняется. */
+#products {
+  position: relative;
+  isolation: isolate;
+  background-color: #faf6f2;
+  background-image: var(--paper);
+  background-size: var(--paper-size);
+  background-repeat: repeat;
+  background-position: center top;
+}
+
+/* Фактура мятой бумаги - на странице каталога и странице товара.
+   Текстура полупрозрачная (тени складок), поэтому цвет фона не меняет:
+   страница остаётся кремовой #fdf6f4, поверх проступают тени сгибов.
+   Текстура генерируется scripts/gen-paper-texture.mjs, бесшовная - тайлится. */
+.catalog-page,
+.paper-page {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--bg);
+  background-image: var(--paper);
+  background-size: var(--paper-size);
+  background-repeat: repeat;
+}
+
 .section__head {
   text-align: center;
   margin-bottom: 56px;
@@ -1458,19 +1489,19 @@ ul {
   color: var(--muted);
   max-width: 150px;
 }
-/* ---------- проекты ---------- */
-.projects {
+/* ---------- портфолио ---------- */
+.portfolio {
   display: grid;
   grid-template-columns: 1fr 1fr;
   border-radius: var(--radius);
   overflow: hidden;
 }
-.project__media {
+.portfolio__media {
   height: 450px;
   background-size: cover;
   background-position: center;
 }
-.project__body {
+.portfolio__body {
   background: #fbf5f3;
   padding: 0 56px;
   display: flex;
@@ -1479,11 +1510,11 @@ ul {
   align-items: flex-start;
   gap: 14px;
 }
-.project__date {
+.portfolio__date {
   font-size: 12px;
   color: var(--muted);
 }
-.project__body h3 {
+.portfolio__body h3 {
   font-size: 22px;
   font-weight: 500;
 }
@@ -2529,29 +2560,6 @@ ul {
   gap: 8px;
 }
 /* иконка каталога: белые полые квадраты, одинаковые и симметричные */
-/* «Весь каталог»: подложка из текстурированной бумаги.
-   Цвет не меняем - та же оранжевая заливка, но с фактурой:
-   волокна бумаги + едва заметные крапинки. */
-.cat-dropdown .cat-dropdown__all {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  padding: 5px 11px;
-  border-radius: 7px;
-}
-.cat-dropdown .cat-dropdown__all::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-color: var(--orange);
-  /* зерно бумаги: шум вместо регулярной сетки */
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 160px 160px;
-  opacity: 0.5;
-  mix-blend-mode: soft-light;
-}
 
 .cat-dropdown__all-icon {
   width: 15px;
@@ -2879,7 +2887,7 @@ ul {
   .about,
   .contacts,
   .reason,
-  .projects {
+  .portfolio {
     grid-template-columns: 1fr;
   }
   .about {
@@ -3845,7 +3853,7 @@ ul {
   .about,
   .contacts,
   .reason,
-  .projects {
+  .portfolio {
     grid-template-columns: 1fr;
   }
   .about {

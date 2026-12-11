@@ -648,12 +648,7 @@ export const SUBCATS_BY_CAT = {
     "Chef",
     "Prestige",
   ],
-  "Барный инвентарь": [
-    "Mixology",
-    "Manhattan",
-    "Bar Tools",
-    "Shaker",
-  ],
+  "Барный инвентарь": ["Mixology", "Manhattan", "Bar Tools", "Shaker"],
   "Кухонный инвентарь": [
     "Profi",
     "Chef Line",
@@ -692,31 +687,22 @@ const WEIGHT_RANGES = {
 export const SIZES = ["маленький", "средний", "большой"];
 
 /**
- * Подкатегории закреплены за брендами: одна и та же серия бывает
- * у нескольких производителей. Связь жёсткая - подкатегорию нельзя
- * выбрать, если её нет у выбранного бренда.
+ * Подкатегория (серия) принадлежит категории: у каждой категории
+ * свой набор серий. Иерархия строится сверху вниз - сначала категория,
+ * потом её подкатегория, потом бренд и линейка.
  */
-export const BRAND_SUBCATS = {};
-
-// бренды каждой категории получают свой набор подкатегорий
-Object.entries(SUBCATS_BY_CAT).forEach(([cat, subs]) => {
-  const brands = [...new Set(PRODUCTS.filter((p) => p.cat === cat).map((p) => p.brand))];
-  brands.forEach((brand, i) => {
-    // каждому бренду - своя подкатегория, при нехватке - делят одну
-    const per = Math.ceil(subs.length / brands.length);
-    const own = [];
-    for (let k = 0; k < per; k++) {
-      const idx = (i * per + k) % subs.length;
-      if (!own.includes(subs[idx])) own.push(subs[idx]);
-    }
-    BRAND_SUBCATS[brand] = own;
-  });
-});
 
 // условные характеристики: подкатегория, материал, вес и размер
+// Серии распределяем по кругу внутри каждой категории - так товары
+// распределены по сериям равномерно, а не «через одну».
+const subCounters = {};
 PRODUCTS.forEach((p) => {
-  const own = BRAND_SUBCATS[p.brand] || [];
-  if (own.length) p.sub = own[p.id % own.length];
+  const own = SUBCATS_BY_CAT[p.cat] || [];
+  if (own.length) {
+    const n = subCounters[p.cat] || 0;
+    subCounters[p.cat] = n + 1;
+    p.sub = own[n % own.length];
+  }
 
   switch (p.cat) {
     case "Столовые приборы":
@@ -766,7 +752,7 @@ export const BRAND_TILES = [
   { file: "686b40ab29e6dd98c5282d1e_logo_brand-1.jpg", name: "de Buyer" },
 ];
 
-export const PROJECTS = [
+export const PORTFOLIO = [
   {
     date: "29/07/2025",
     title: "Мы на фестивале Дача 2025",
