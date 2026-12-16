@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { SUBCATEGORIES } from "../data";
+import { CATEGORIES, SUBCATEGORIES } from "../data";
 
 const ICON = {
   phone: (
@@ -80,11 +80,15 @@ export default function Footer() {
             <ul>
               {SUBCATEGORIES.slice(0, 5).map((c) => (
                 <li key={c}>
-                  <Link to={`/catalog?q=${encodeURIComponent(c)}`}>{c}</Link>
+                  <Link
+                    to={`/catalog/${CATEGORIES.find((x) => x.title === c)?.slug || ""}`}
+                  >
+                    {c}
+                  </Link>
                 </li>
               ))}
               <li>
-                <Link to="/catalog">Весь каталог</Link>
+                <Link to="/catalog/all">Весь каталог</Link>
               </li>
             </ul>
           </div>
@@ -92,6 +96,9 @@ export default function Footer() {
           <div className="footer__col">
             <h4>Информация</h4>
             <ul>
+              <li>
+                <Link to="/portfolio">Портфолио</Link>
+              </li>
               <li>
                 <Link to="/#faq">Доставка и оплата</Link>
               </li>

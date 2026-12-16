@@ -126,6 +126,11 @@ const CloseIcon = () => (
   </svg>
 );
 
+/** Slug раздела каталога по его названию. */
+function slugOfCategory(title) {
+  return CATEGORIES.find((c) => c.title === title)?.slug || "";
+}
+
 function SmartSearch() {
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
@@ -217,10 +222,7 @@ function SmartSearch() {
           <h5>{norm ? "Категории" : "Популярные категории"}</h5>
           <ul>
             {cats.map((c) => (
-              <li
-                key={c}
-                onClick={() => go(`/catalog?cat=${encodeURIComponent(c)}`)}
-              >
+              <li key={c} onClick={() => go(`/catalog/${slugOfCategory(c)}`)}>
                 {c} <span>›</span>
               </li>
             ))}
@@ -369,7 +371,7 @@ export default function Header() {
             <button
               className="header__cat-btn"
               onClick={() => {
-                // клик - сразу в каталог, наведение открывает выпадающий список
+                // клик - карточки разделов, наведение открывает выпадающий список
                 setCatOpen(false);
                 navigate("/catalog");
               }}
@@ -392,9 +394,7 @@ export default function Header() {
                     <ul key={i}>
                       {col.map((c) => (
                         <li key={c}>
-                          <Link to={`/catalog?cat=${encodeURIComponent(c)}`}>
-                            {c}
-                          </Link>
+                          <Link to={`/catalog/${slugOfCategory(c)}`}>{c}</Link>
                         </li>
                       ))}
                     </ul>
@@ -413,7 +413,7 @@ export default function Header() {
                     <b>Распродажа</b>
                     <span>Спеццены</span>
                   </Link>
-                  <Link to="/catalog" className="cat-dropdown__all">
+                  <Link to="/catalog/all" className="cat-dropdown__all">
                     <span className="cat-dropdown__all-text">Весь каталог</span>
                     <CandyBoxIcon className="cat-dropdown__all-icon" />
                   </Link>
@@ -506,16 +506,14 @@ export default function Header() {
               <ul className="mobile-menu__sub">
                 {/* «Весь каталог» - первой строкой группы, с candy-box */}
                 <li className="mobile-menu__sub-all-row">
-                  <Link to="/catalog" className="mobile-menu__sub-all">
+                  <Link to="/catalog/all" className="mobile-menu__sub-all">
                     Весь каталог
                     <CandyBoxIcon className="mobile-menu__sub-icon" />
                   </Link>
                 </li>
                 {SUBCATEGORIES.slice(0, 6).map((c) => (
                   <li key={c}>
-                    <Link to={`/catalog?cat=${encodeURIComponent(c)}`}>
-                      {c}
-                    </Link>
+                    <Link to={`/catalog/${slugOfCategory(c)}`}>{c}</Link>
                   </li>
                 ))}
               </ul>

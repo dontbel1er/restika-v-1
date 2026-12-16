@@ -1,0 +1,576 @@
+{
+  "tabs": [
+    {
+      "name": "Азиатский ресторан",
+      "slug": "yaponskiy"
+    },
+    {
+      "name": "Европейский",
+      "slug": "evropeyskiy"
+    },
+    {
+      "name": "Итальянский",
+      "slug": "italyanskiy"
+    },
+    {
+      "name": "Кавказский",
+      "slug": "kavkazskiy"
+    },
+    {
+      "name": "Отель",
+      "slug": "otel"
+    },
+    {
+      "name": "Кофейня",
+      "slug": "kofeynya"
+    },
+    {
+      "name": "Русский",
+      "slug": "russkiy"
+    },
+    {
+      "name": "Рыбный",
+      "slug": "rybnyy"
+    },
+    {
+      "name": "Стейк-хаус",
+      "slug": "steyk-khaus"
+    },
+    {
+      "name": "Фьюжн",
+      "slug": "fyuzhn"
+    },
+    {
+      "name": "Деколь",
+      "slug": "dekol"
+    },
+    {
+      "name": "Бар",
+      "slug": "bar"
+    },
+    {
+      "name": "Вегетарианский ресторан",
+      "slug": "vegetarianskiy"
+    }
+  ],
+  "items": [
+    {
+      "title": "The Carlton Moscow Hotel (Room service)",
+      "section": "Отель",
+      "url": "/portfolio/otel/the-carlton-moscow-hotel-room-service/",
+      "img": "/img/portfolio/01-the-carlton-moscow-hotel-room-service.jpg",
+      "slug": "the-carlton-moscow-hotel-room-service"
+    },
+    {
+      "title": "Политех",
+      "section": "Фьюжн",
+      "url": "/portfolio/fyuzhn/politekh/",
+      "img": "/img/portfolio/02-политех.jpg",
+      "slug": "politekh"
+    },
+    {
+      "title": "Кафе Искра, Киров",
+      "section": "Европейский",
+      "url": "/portfolio/evropeyskiy/kafe-iskra/",
+      "img": "/img/portfolio/03-кафе-искра-киров.jpg",
+      "slug": "kafe-iskra"
+    },
+    {
+      "title": "Мандарин",
+      "section": "Фьюжн",
+      "url": "/portfolio/fyuzhn/mandarin/",
+      "img": "/img/portfolio/04-мандарин.jpg",
+      "slug": "mandarin"
+    },
+    {
+      "title": "Бар 404, Владимир",
+      "section": "Бар",
+      "url": "/portfolio/bar/bar-404-vladimir/",
+      "img": "/img/portfolio/05-бар-404-владимир.jpg",
+      "slug": "bar-404-vladimir"
+    },
+    {
+      "title": "Стихия 47 - Отель Кортъярд, Ростов-на-Дону",
+      "section": "Европейский",
+      "url": "/portfolio/evropeyskiy/stikhiya-47/",
+      "img": "/img/portfolio/06-стихия-47-отель-кортъярд-ростов-на-дону.jpg",
+      "slug": "stikhiya-47"
+    },
+    {
+      "title": "Сулугуни, Киров",
+      "section": "Кавказский",
+      "url": "/portfolio/kavkazskiy/suluguni-kirov/",
+      "img": "/img/portfolio/07-сулугуни-киров.jpg",
+      "slug": "suluguni-kirov"
+    },
+    {
+      "title": "Ресторан «Евразия», Липецк",
+      "section": "Европейский",
+      "url": "/portfolio/evropeyskiy/restoran-evraziya/",
+      "img": "/img/portfolio/09-ресторан-евразия-липецк.jpg",
+      "slug": "restoran-evraziya"
+    },
+    {
+      "title": "Ресторан «Сочи», Липецк",
+      "section": "Кавказский",
+      "url": "/portfolio/kavkazskiy/restoran-sochi/",
+      "img": "/img/portfolio/10-ресторан-сочи-липецк.jpg",
+      "slug": "restoran-sochi"
+    },
+    {
+      "title": "Моло",
+      "section": "Итальянский",
+      "url": "/portfolio/italyanskiy/molo/",
+      "img": "/img/portfolio/11-моло.jpg",
+      "slug": "molo"
+    },
+    {
+      "title": "ОРБИТА",
+      "section": "Фьюжн",
+      "url": "/portfolio/fyuzhn/orbita/",
+      "img": "/img/portfolio/12-орбита.jpg",
+      "slug": "orbita"
+    },
+    {
+      "title": "Отель Altay Village Teletskoe 5* / Ресторан КЕДР",
+      "section": "Отель",
+      "url": "/portfolio/otel/restoran-kedr/",
+      "img": "/img/portfolio/14-отель-altay-village-teletskoe-5-ресторан-кедр.jpg",
+      "slug": "restoran-kedr"
+    },
+    {
+      "title": "Магадан, Сочи",
+      "section": "Русский",
+      "url": "/portfolio/russkiy/magadan-sochi/",
+      "img": "/img/portfolio/16-магадан-сочи.jpg",
+      "slug": "magadan-sochi"
+    },
+    {
+      "title": "Creamy&Juicy Ереван",
+      "section": "Кофейня",
+      "url": "/portfolio/kofeynya/creamy-juicy-erevan/",
+      "img": "/img/portfolio/17-creamy-juicy-ереван.jpg",
+      "slug": "creamy-juicy-erevan"
+    },
+    {
+      "title": "Matilde",
+      "section": "Итальянский",
+      "url": "/portfolio/italyanskiy/matilde/",
+      "img": "/img/portfolio/19-matilde.jpg",
+      "slug": "matilde"
+    },
+    {
+      "title": "Bona Capona",
+      "section": "Итальянский",
+      "url": "/portfolio/italyanskiy/bona-capona/",
+      "img": "/img/portfolio/20-bona-capona.jpg",
+      "slug": "bona-capona"
+    },
+    {
+      "title": "Сингулярность",
+      "section": "Европейский",
+      "url": "/portfolio/evropeyskiy/singulyarnost/",
+      "img": "/img/portfolio/21-сингулярность.jpg",
+      "slug": "singulyarnost"
+    },
+    {
+      "title": "HookahPlace RockStar",
+      "section": "Итальянский",
+      "url": "/portfolio/italyanskiy/hookahplace-rockstar/",
+      "img": "/img/portfolio/22-hookahplace-rockstar.jpg",
+      "slug": "hookahplace-rockstar"
+    },
+    {
+      "title": "JOJA coffee",
+      "section": "Кофейня",
+      "url": "/portfolio/kofeynya/joja-coffee/",
+      "img": "/img/portfolio/23-joja-coffee.jpg",
+      "slug": "joja-coffee"
+    },
+    {
+      "title": "Vino&Voda – ресторан при пятизвёздочном отеле Hotel Indigo St.Petersburg-Tchaikovskogo",
+      "section": "Отель",
+      "url": "/portfolio/otel/vino-voda/",
+      "img": "/img/portfolio/24-vino-voda-ресторан-при-пятизвёздочном-отеле-hotel-.jpg",
+      "slug": "vino-voda"
+    },
+    {
+      "title": "Azimut Сити Отель Тула",
+      "section": "Отель",
+      "url": "/portfolio/otel/azimut-siti-otel-tula/",
+      "img": "/img/portfolio/25-azimut-сити-отель-тула.jpg",
+      "slug": "azimut-siti-otel-tula"
+    },
+    {
+      "title": "ACADEMIA BAR SHUVALOFF",
+      "section": "Деколь",
+      "url": "/portfolio/dekol/academia-bar-shuvaloff/",
+      "img": "/img/portfolio/27-academia-bar-shuvaloff.jpg",
+      "slug": "academia-bar-shuvaloff"
+    },
+    {
+      "title": "СырИнжир",
+      "section": "Европейский",
+      "url": "/portfolio/evropeyskiy/syrinzhir/",
+      "img": "/img/portfolio/28-сыринжир.jpg",
+      "slug": "syrinzhir"
+    },
+    {
+      "title": "DUOMO",
+      "section": "Европейский",
+      "url": "/portfolio/evropeyskiy/duomo/",
+      "img": "/img/portfolio/29-duomo.jpg",
+      "slug": "duomo"
+    },
+    {
+      "title": "Отель ПЕТР 1",
+      "section": "Отель",
+      "url": "/portfolio/otel/otel-petr-1/",
+      "img": "/img/portfolio/30-отель-петр-1.jpg",
+      "slug": "otel-petr-1"
+    },
+    {
+      "title": "PUB 102",
+      "section": "Европейский",
+      "url": "/portfolio/evropeyskiy/pub-102/",
+      "img": "/img/portfolio/31-pub-102.jpg",
+      "slug": "pub-102"
+    },
+    {
+      "title": "Что Вы Ели?",
+      "section": "Европейский",
+      "url": "/portfolio/evropeyskiy/chto-vy-eli/",
+      "img": "/img/portfolio/32-что-вы-ели.jpg",
+      "slug": "chto-vy-eli"
+    },
+    {
+      "title": "Корюшка",
+      "section": "Европейский",
+      "url": "/portfolio/evropeyskiy/koryushka/",
+      "img": "/img/portfolio/33-корюшка.jpg",
+      "slug": "koryushka"
+    },
+    {
+      "title": "Альма",
+      "section": "Европейский",
+      "url": "/portfolio/evropeyskiy/alma/",
+      "img": "/img/portfolio/34-альма.jpg",
+      "slug": "alma"
+    },
+    {
+      "title": "Бар Нить",
+      "section": "Европейский",
+      "url": "/portfolio/evropeyskiy/bar-nit/",
+      "img": "/img/portfolio/36-бар-нить.jpg",
+      "slug": "bar-nit"
+    },
+    {
+      "title": "Ресторан Экспедиция",
+      "section": "Фьюжн",
+      "url": "/portfolio/fyuzhn/restoran-ekspeditsiya/",
+      "img": "/img/portfolio/37-ресторан-экспедиция.jpg",
+      "slug": "restoran-ekspeditsiya"
+    },
+    {
+      "title": "Черника Pasta&Bar",
+      "section": "Итальянский",
+      "url": "/portfolio/italyanskiy/chernika-pasta-bar/",
+      "img": "/img/portfolio/38-черника-pasta-bar.jpg",
+      "slug": "chernika-pasta-bar"
+    },
+    {
+      "title": "Чистая линия",
+      "section": "Европейский",
+      "url": "/portfolio/evropeyskiy/chistaya-liniya/",
+      "img": "/img/portfolio/39-чистая-линия.jpg",
+      "slug": "chistaya-liniya"
+    },
+    {
+      "title": "Villa Pasta",
+      "section": "Итальянский",
+      "url": "/portfolio/italyanskiy/villa-pasta/",
+      "img": "/img/portfolio/40-villa-pasta.jpg",
+      "slug": "villa-pasta"
+    },
+    {
+      "title": "Дадати",
+      "section": "Европейский",
+      "url": "/portfolio/evropeyskiy/dadati/",
+      "img": "/img/portfolio/41-дадати.jpg",
+      "slug": "dadati"
+    },
+    {
+      "title": "Ели Сацебели",
+      "section": "Европейский",
+      "url": "/portfolio/evropeyskiy/eli-satsebeli/",
+      "img": "/img/portfolio/42-ели-сацебели.jpg",
+      "slug": "eli-satsebeli"
+    },
+    {
+      "title": "MEDICI Italian bistro",
+      "section": "Европейский",
+      "url": "/portfolio/evropeyskiy/medici-italian-bistro/",
+      "img": "/img/portfolio/44-medici-italian-bistro.jpg",
+      "slug": "medici-italian-bistro"
+    },
+    {
+      "title": "MUNI",
+      "section": "Европейский",
+      "url": "/portfolio/evropeyskiy/muni/",
+      "img": "/img/portfolio/45-muni.jpg",
+      "slug": "muni"
+    },
+    {
+      "title": "Сикварули",
+      "section": "Европейский",
+      "url": "/portfolio/evropeyskiy/sikvaruli/",
+      "img": "/img/portfolio/46-сикварули.jpg",
+      "slug": "sikvaruli"
+    },
+    {
+      "title": "ЗОРИ",
+      "section": "Европейский",
+      "url": "/portfolio/evropeyskiy/zori/",
+      "img": "/img/portfolio/47-зори.jpg",
+      "slug": "zori"
+    },
+    {
+      "title": "Поль Бейкери",
+      "section": "Европейский",
+      "url": "/portfolio/evropeyskiy/pol-beykeri/",
+      "img": "/img/portfolio/48-поль-бейкери.jpg",
+      "slug": "pol-beykeri"
+    },
+    {
+      "title": "Plaza Garden Moscow WTC",
+      "section": "Европейский",
+      "url": "/portfolio/evropeyskiy/plaza-garden-moscow-wtc/",
+      "img": "/img/portfolio/49-plaza-garden-moscow-wtc.jpg",
+      "slug": "plaza-garden-moscow-wtc"
+    },
+    {
+      "title": "NoSugar",
+      "section": "Кофейня",
+      "url": "/portfolio/kofeynya/nosugar/",
+      "img": "/img/portfolio/50-nosugar.jpg",
+      "slug": "nosugar"
+    },
+    {
+      "title": "Ivanka",
+      "section": "Европейский",
+      "url": "/portfolio/evropeyskiy/ivanka/",
+      "img": "/img/portfolio/51-ivanka.jpg",
+      "slug": "ivanka"
+    },
+    {
+      "title": "Angel Cakes",
+      "section": "Европейский",
+      "url": "/portfolio/evropeyskiy/angel-cakes/",
+      "img": "/img/portfolio/52-angel-cakes.jpg",
+      "slug": "angel-cakes"
+    },
+    {
+      "title": "YAUZA",
+      "section": "Европейский",
+      "url": "/portfolio/evropeyskiy/yauza/",
+      "img": "/img/portfolio/53-yauza.jpg",
+      "slug": "yauza"
+    },
+    {
+      "title": "Меконг",
+      "section": "Азиатский ресторан",
+      "url": "/portfolio/yaponskiy/mekong/",
+      "img": "/img/portfolio/54-меконг.jpg",
+      "slug": "mekong"
+    },
+    {
+      "title": "Minger Med Spa",
+      "section": "Европейский",
+      "url": "/portfolio/evropeyskiy/minger-med-spa/",
+      "img": "/img/portfolio/55-minger-med-spa.jpg",
+      "slug": "minger-med-spa"
+    },
+    {
+      "title": "Тануки НОВОЕ МЕНЮ",
+      "section": "Азиатский ресторан",
+      "url": "/portfolio/yaponskiy/tanuki-novoe-menyu/",
+      "img": "/img/portfolio/57-тануки-новое-меню.jpg",
+      "slug": "tanuki-novoe-menyu"
+    },
+    {
+      "title": "Grazie, Ragazzi!",
+      "section": "Европейский",
+      "url": "/portfolio/evropeyskiy/grazie-ragazzi/",
+      "img": "/img/portfolio/58-grazie-ragazzi.jpg",
+      "slug": "grazie-ragazzi"
+    },
+    {
+      "title": "Гастробар EASY WINE AND BEER",
+      "section": "Европейский",
+      "url": "/portfolio/evropeyskiy/gastrobar-easy-wine-and-beer/",
+      "img": "/img/portfolio/59-гастробар-easy-wine-and-beer.jpg",
+      "slug": "gastrobar-easy-wine-and-beer"
+    },
+    {
+      "title": "Гастробар Компания",
+      "section": "Стейк-хаус",
+      "url": "/portfolio/steyk-khaus/gastrobar-kompaniya/",
+      "img": "/img/portfolio/60-гастробар-компания.jpg",
+      "slug": "gastrobar-kompaniya"
+    },
+    {
+      "title": "Сыроварня",
+      "section": "Европейский",
+      "url": "/portfolio/evropeyskiy/syrovarnya/",
+      "img": "/img/portfolio/61-сыроварня.jpg",
+      "slug": "syrovarnya"
+    },
+    {
+      "title": "Супра",
+      "section": "Кавказский",
+      "url": "/portfolio/kavkazskiy/supra/",
+      "img": "/img/portfolio/62-супра.jpg",
+      "slug": "supra"
+    },
+    {
+      "title": "Terrassa",
+      "section": "Европейский",
+      "url": "/portfolio/evropeyskiy/terrassa/",
+      "img": "/img/portfolio/63-terrassa.jpg",
+      "slug": "terrassa"
+    },
+    {
+      "title": "Big Apple Astana",
+      "section": "Европейский",
+      "url": "/portfolio/evropeyskiy/big-apple-astana/",
+      "img": "/img/portfolio/64-big-apple-astana.jpg",
+      "slug": "big-apple-astana"
+    },
+    {
+      "title": "Crowne Plaza Tashkent",
+      "section": "Европейский",
+      "url": "/portfolio/evropeyskiy/crowne-plaza-tashkent/",
+      "img": "/img/portfolio/65-crowne-plaza-tashkent.jpg",
+      "slug": "crowne-plaza-tashkent"
+    },
+    {
+      "title": "Пафос",
+      "section": "Европейский",
+      "url": "/portfolio/evropeyskiy/pafos/",
+      "img": "/img/portfolio/66-пафос.jpg",
+      "slug": "pafos"
+    },
+    {
+      "title": "Виноградов",
+      "section": "Европейский",
+      "url": "/portfolio/evropeyskiy/vinogradov/",
+      "img": "/img/portfolio/68-виноградов.jpg",
+      "slug": "vinogradov"
+    },
+    {
+      "title": "Стрельна",
+      "section": "Европейский",
+      "url": "/portfolio/evropeyskiy/strelna/",
+      "img": "/img/portfolio/70-стрельна.jpg",
+      "slug": "strelna"
+    },
+    {
+      "title": "Dasco group",
+      "section": "Европейский",
+      "url": "/portfolio/evropeyskiy/dasco-group/",
+      "img": "/img/portfolio/71-dasco-group.jpg",
+      "slug": "dasco-group"
+    },
+    {
+      "title": "Руставелли",
+      "section": "Европейский",
+      "url": "/portfolio/evropeyskiy/rustavelli/",
+      "img": "/img/portfolio/72-руставелли.jpg",
+      "slug": "rustavelli"
+    },
+    {
+      "title": "МАМАLЫGA",
+      "section": "Европейский",
+      "url": "/portfolio/evropeyskiy/mamalyga/",
+      "img": "/img/portfolio/73-мамаlыga.jpg",
+      "slug": "mamalyga"
+    },
+    {
+      "title": "Антресоль",
+      "section": "Кавказский",
+      "url": "/portfolio/kavkazskiy/antresol/",
+      "img": "/img/portfolio/74-антресоль.jpg",
+      "slug": "antresol"
+    },
+    {
+      "title": "La marseillaise",
+      "section": "Европейский",
+      "url": "/portfolio/evropeyskiy/la-marseillaise/",
+      "img": "/img/portfolio/75-la-marseillaise.jpg",
+      "slug": "la-marseillaise"
+    },
+    {
+      "title": "Кафе-ресторан Veranda",
+      "section": "Европейский",
+      "url": "/portfolio/evropeyskiy/kafe-restoran-veranda/",
+      "img": "/img/portfolio/76-кафе-ресторан-veranda.jpg",
+      "slug": "kafe-restoran-veranda"
+    },
+    {
+      "title": "Семейное кафе \"Дикая Утка\"",
+      "section": "Европейский",
+      "url": "/portfolio/evropeyskiy/semeynoe-kafe-dikaya-utka/",
+      "img": "/img/portfolio/77-семейное-кафе-дикая-утка.jpg",
+      "slug": "semeynoe-kafe-dikaya-utka"
+    },
+    {
+      "title": "Бутик-отель Графтио",
+      "section": "Европейский",
+      "url": "/portfolio/evropeyskiy/butik-otel-graftio/",
+      "img": "/img/portfolio/78-бутик-отель-графтио.jpg",
+      "slug": "butik-otel-graftio"
+    },
+    {
+      "title": "Crowne Plaza",
+      "section": "Европейский",
+      "url": "/portfolio/evropeyskiy/crowne-plaza/",
+      "img": "/img/portfolio/79-crowne-plaza.jpg",
+      "slug": "crowne-plaza"
+    },
+    {
+      "title": "Caffe Venezia",
+      "section": "Итальянский",
+      "url": "/portfolio/italyanskiy/caffe-venezia/",
+      "img": "/img/portfolio/80-caffe-venezia.jpg",
+      "slug": "caffe-venezia"
+    },
+    {
+      "title": "Теремок",
+      "section": "Кофейня",
+      "url": "/portfolio/kofeynya/teremok/",
+      "img": "/img/portfolio/81-теремок.jpg",
+      "slug": "teremok"
+    },
+    {
+      "title": "Русская рюмочная №1",
+      "section": "Русский",
+      "url": "/portfolio/russkiy/russkaya-ryumochnaya-1/",
+      "img": "/img/portfolio/82-русская-рюмочная-1.jpg",
+      "slug": "russkaya-ryumochnaya-1"
+    },
+    {
+      "title": "Stroganoff Steak House",
+      "section": "Стейк-хаус",
+      "url": "/portfolio/steyk-khaus/stroganoff-steak-house/",
+      "img": "/img/portfolio/83-stroganoff-steak-house.jpg",
+      "slug": "stroganoff-steak-house"
+    },
+    {
+      "title": "Магадан",
+      "section": "Русский",
+      "url": "/portfolio/russkiy/magadan/",
+      "img": "/img/portfolio/84-магадан.jpg",
+      "slug": "magadan"
+    }
+  ]
+}

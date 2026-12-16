@@ -550,6 +550,498 @@ ul {
   background-position: center top;
 }
 
+/* ---------- страница раздела: бренды и карточки серий ---------- */
+/* Структура как на старой версии сайта: внутри раздела идут блоки
+   брендов, а в каждом - карточки серий с фотографией. */
+.catgroup {
+  margin-bottom: 44px;
+}
+.catgroup__title {
+  font-size: 19px;
+  font-weight: 400;
+  letter-spacing: 0.2px;
+  color: #8d8885;
+  margin-bottom: 26px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #e6ded9;
+}
+.catgroup__grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 22px;
+}
+/* карточки разделов - тот же стиль, но в три колонки */
+.catcards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+}
+/* карточка серии: белая плитка, фото сверху, крупное название снизу */
+.catcard {
+  display: block;
+  background: #fff;
+  border-radius: var(--radius);
+  overflow: hidden;
+  text-align: center;
+  transition:
+    box-shadow 0.25s ease,
+    transform 0.25s ease;
+}
+.catcard__media {
+  display: block;
+  position: relative;
+  height: 0;
+  padding-bottom: 100%;
+  background: #fff;
+  overflow: hidden;
+}
+.catcard__media img,
+.catcard__noimg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.catcard__media img {
+  /* фото серии показываем целиком: снимок квадратный, с белым полем */
+  object-fit: contain;
+  display: block;
+  transition: transform 0.35s ease;
+}
+.catcard__noimg {
+  display: block;
+  background: linear-gradient(135deg, #f7f3f1 0%, #efe7e3 100%);
+}
+.catcard__body {
+  display: block;
+  padding: 14px 14px 20px;
+}
+.catcard__name {
+  display: block;
+  font-size: 21px;
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--faint);
+}
+.catcard__count {
+  display: block;
+  margin-top: 7px;
+  font-size: 12px;
+  color: #b3aeac;
+}
+/* карточка раздела (категории) - крупнее, с количеством товаров */
+.catcard--big .catcard__media img {
+  object-fit: contain;
+  padding: 4%;
+}
+.catcard--big .catcard__name {
+  font-size: 19px;
+  color: var(--ink);
+  font-weight: 500;
+}
+@media (min-width: 761px) and (hover: hover) {
+  .catcard:hover {
+    box-shadow: 0 14px 30px rgba(90, 60, 45, 0.12);
+    transform: translateY(-2px);
+  }
+  .catcard:hover .catcard__media img {
+    transform: scale(1.04);
+  }
+}
+/* хлебные крошки с названиями разделов и серий */
+.breadcrumbs__sep {
+  color: var(--faint);
+}
+.breadcrumbs__link {
+  color: var(--muted);
+}
+.breadcrumbs__link:hover {
+  color: var(--orange);
+}
+
+/* ---------- страница серии: другие серии раздела ---------- */
+.seriess {
+  margin-top: 48px;
+}
+.seriess__title {
+  font-size: 18px;
+  font-weight: 500;
+  margin-bottom: 16px;
+}
+.seriess__grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 14px;
+}
+.seriescard {
+  display: block;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  text-align: center;
+  transition:
+    box-shadow 0.25s ease,
+    transform 0.25s ease;
+}
+.seriescard__media {
+  display: block;
+  position: relative;
+  height: 0;
+  padding-bottom: 100%;
+  background: #f7f3f1;
+  overflow: hidden;
+}
+.seriescard__media img,
+.seriescard__noimg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.seriescard__media img {
+  object-fit: cover;
+  display: block;
+}
+.seriescard__noimg {
+  display: block;
+  background: linear-gradient(135deg, #f7f3f1 0%, #efe7e3 100%);
+}
+.seriescard__body {
+  display: block;
+  padding: 8px 8px 11px;
+}
+.seriescard__name {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--ink);
+}
+.seriescard__count {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+  color: var(--faint);
+}
+@media (min-width: 761px) and (hover: hover) {
+  .seriescard:hover {
+    box-shadow: 0 10px 24px rgba(90, 60, 45, 0.12);
+    transform: translateY(-2px);
+  }
+}
+
+/* ---------- портфолио: вкладки и карточки проектов ---------- */
+/* Образец - restochef.ru/portfolio/: вкладки-фильтры по типу заведения
+   и сетка карточек, где фото занимает всю плитку, а поверх - тип
+   заведения мелким шрифтом и название крупно. */
+.pftabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 28px;
+}
+.pftab {
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 999px;
+  padding: 9px 16px;
+  font-size: 12px;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: var(--muted);
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+.pftab.is-active {
+  color: #fff;
+  background: var(--orange);
+  border-color: var(--orange);
+}
+.pfgrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+}
+/* карточка проекта: белая плитка как в каталоге - фото сверху,
+   тип заведения и название снизу */
+.pfcard {
+  display: block;
+  position: relative;
+  background: #fff;
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition:
+    box-shadow 0.25s ease,
+    transform 0.25s ease;
+}
+.pfcard__link {
+  display: block;
+  position: relative;
+}
+.pfcard__media {
+  display: block;
+  position: relative;
+  height: 0;
+  padding-bottom: 100%;
+  background: #fff;
+  overflow: hidden;
+}
+.pfcard__media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* снимок показываем целиком, с небольшим полем */
+  object-fit: contain;
+  padding: 4%;
+  display: block;
+  transition: transform 0.35s ease;
+}
+.pfcard__text {
+  display: block;
+  padding: 14px 16px 20px;
+  text-align: center;
+}
+.pfcard__section {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  color: #b3aeac;
+  margin-bottom: 6px;
+}
+.pfcard__title {
+  display: block;
+  font-size: 21px;
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--faint);
+}
+@media (min-width: 761px) and (hover: hover) {
+  .pftab:hover:not(.is-active) {
+    color: var(--orange);
+    border-color: var(--orange);
+  }
+  .pfcard:hover {
+    box-shadow: 0 16px 34px rgba(90, 60, 45, 0.22);
+    transform: translateY(-3px);
+  }
+  .pfcard:hover .pfcard__media img {
+    transform: scale(1.05);
+  }
+}
+
+/* ---------- страница проекта ---------- */
+/* Структура - по образцу restochef.ru/portfolio/<проект>/: описание,
+   свойства (сфера, карта), кнопки, фотогалерея, товары.
+   Оформление своё - в стиле сайта. */
+.pfproject__top {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  align-items: start;
+  margin-bottom: 48px;
+}
+.pfproject__text {
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--muted);
+  margin: 0 0 24px;
+}
+.pfproject__props {
+  margin: 0 0 28px;
+  display: grid;
+  gap: 14px;
+}
+.pfproject__prop {
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  gap: 14px;
+  align-items: baseline;
+}
+.pfproject__prop dt {
+  font-size: 11px;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.pfproject__prop dd {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink);
+}
+.pfproject__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.pfproject__hero {
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: #f7f3f1;
+}
+.pfproject__hero img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* фотогалерея проекта */
+.pfgallery {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 48px;
+}
+.pfgallery__item {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: #f7f3f1;
+  border-radius: var(--radius);
+  overflow: hidden;
+  cursor: zoom-in;
+  aspect-ratio: 4 / 3;
+}
+.pfgallery__item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.35s ease;
+}
+@media (min-width: 761px) and (hover: hover) {
+  .pfgallery__item:hover img {
+    transform: scale(1.04);
+  }
+}
+
+/* товары проекта */
+.pftabs--sm {
+  margin-bottom: 20px;
+}
+.pfgoods {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  margin-bottom: 48px;
+}
+.pfgood {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: #fff;
+}
+.pfgood__media {
+  display: block;
+  aspect-ratio: 1;
+  background: #f7f3f1;
+  overflow: hidden;
+}
+.pfgood__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.pfgood__body {
+  display: block;
+  padding: 12px 14px 16px;
+}
+.pfgood__name {
+  display: block;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ink);
+  min-height: 36px;
+}
+.pfgood__brand {
+  display: block;
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--faint);
+}
+.pfgood__price {
+  display: block;
+  margin-top: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--orange);
+}
+
+/* просмотрщик фотографии */
+.pfshot {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  background: rgba(24, 18, 16, 0.9);
+}
+.pfshot img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 8px;
+}
+.pfshot__close {
+  position: absolute;
+  top: 22px;
+  right: 26px;
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  font-size: 18px;
+  cursor: pointer;
+}
+.pfshot__close:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+/* ---------- страница проекта ---------- */
+.pfproject__section {
+  display: block;
+  color: var(--faint);
+  margin-bottom: 6px;
+  /* в шапке страницы подпись обычным шрифтом, не капсом */
+  text-transform: none;
+  letter-spacing: 0.3px;
+  font-size: 12px;
+}
+.pfproject__title {
+  margin-top: 0;
+}
+.pfproject__media {
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: #f7f3f1;
+  margin-bottom: 40px;
+}
+.pfproject__media img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.pfproject__more {
+  font-size: 19px;
+  font-weight: 500;
+  margin-bottom: 18px;
+}
+.pfgrid--small {
+  grid-template-columns: repeat(3, 1fr);
+}
+
 /* Фактура мятой бумаги - на странице каталога и странице товара.
    Текстура полупрозрачная (тени складок), поэтому цвет фона не меняет:
    страница остаётся кремовой #fdf6f4, поверх проступают тени сгибов.
@@ -1892,6 +2384,10 @@ ul {
   gap: 40px;
   align-items: start;
 }
+/* пока фильтры скрыты - список идёт во всю ширину */
+.catalog--wide {
+  grid-template-columns: 1fr;
+}
 .filters__group:last-child {
   border-bottom: 0;
 }
@@ -1952,6 +2448,11 @@ ul {
   display: inline-flex;
   align-items: center;
   color: #c4501e;
+  /* кнопка «назад» выглядит как ссылка, но возвращает по истории */
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
 }
 .breadcrumbs__home svg {
   width: 18px;
@@ -2601,6 +3102,148 @@ ul {
   display: none;
 }
 @media (max-width: 760px) {
+  /* другие серии раздела на телефоне: две в ряд */
+  .seriess {
+    margin-top: 30px;
+  }
+  .seriess__title {
+    font-size: 16px;
+    margin-bottom: 12px;
+  }
+  .seriess__grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .seriescard__body {
+    padding: 7px 6px 9px;
+  }
+  .seriescard__name {
+    font-size: 11.5px;
+  }
+  /* страница проекта на телефоне */
+  .pfproject__top {
+    grid-template-columns: 1fr;
+    gap: 22px;
+    margin-bottom: 30px;
+  }
+  .pfproject__text {
+    font-size: 14px;
+    margin-bottom: 18px;
+  }
+  .pfproject__prop {
+    grid-template-columns: 74px 1fr;
+    gap: 10px;
+  }
+  .pfproject__actions {
+    gap: 8px;
+  }
+  .pfgallery {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 30px;
+  }
+  .pfgoods {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 30px;
+  }
+  .pfgood__body {
+    padding: 9px 10px 12px;
+  }
+  .pfgood__name {
+    font-size: 11.5px;
+    min-height: 32px;
+  }
+  .pfgood__price {
+    font-size: 13.5px;
+    margin-top: 7px;
+  }
+  .pfshot {
+    padding: 16px;
+  }
+  /* страница проекта на телефоне */
+  .pfproject__media {
+    margin-bottom: 26px;
+  }
+  .pfproject__more {
+    font-size: 16px;
+    margin-bottom: 12px;
+  }
+  .pfgrid--small {
+    grid-template-columns: 1fr 1fr;
+  }
+  /* портфолио на телефоне */
+  .pftabs {
+    gap: 6px;
+    margin-bottom: 18px;
+  }
+  .pftab {
+    padding: 7px 12px;
+    font-size: 11px;
+  }
+  .pfgrid {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .pfcard__text {
+    padding: 10px 10px 13px;
+  }
+  .pfcard__section {
+    font-size: 9.5px;
+    margin-bottom: 3px;
+  }
+  .pfcard__title {
+    font-size: 15px;
+  }
+  /* карточки серий на телефоне: две в ряд */
+  .catgroup__grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  /* карточки разделов - тоже две в ряд */
+  .catcards {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .catcard__name {
+    font-size: 15px;
+  }
+  .catcard--big .catcard__name {
+    font-size: 14px;
+  }
+  .catcard__body {
+    padding: 10px 8px 13px;
+  }
+  .catgroup {
+    margin-bottom: 30px;
+  }
+  .catgroup__title {
+    font-size: 16px;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+  }
+
+  .catgroup__grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .catgroup {
+    margin-bottom: 30px;
+  }
+  .catgroup__title {
+    font-size: 17px;
+    margin-bottom: 12px;
+  }
+  .catcard__body {
+    padding: 9px 8px 12px;
+  }
+  .catcard__name {
+    font-size: 12.5px;
+  }
+  .catcard__count {
+    font-size: 11px;
+    margin-top: 3px;
+  }
   .header {
     padding-top: env(safe-area-inset-top);
   }
@@ -3583,6 +4226,148 @@ ul {
   display: none;
 }
 @media (max-width: 760px) {
+  /* другие серии раздела на телефоне: две в ряд */
+  .seriess {
+    margin-top: 30px;
+  }
+  .seriess__title {
+    font-size: 16px;
+    margin-bottom: 12px;
+  }
+  .seriess__grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .seriescard__body {
+    padding: 7px 6px 9px;
+  }
+  .seriescard__name {
+    font-size: 11.5px;
+  }
+  /* страница проекта на телефоне */
+  .pfproject__top {
+    grid-template-columns: 1fr;
+    gap: 22px;
+    margin-bottom: 30px;
+  }
+  .pfproject__text {
+    font-size: 14px;
+    margin-bottom: 18px;
+  }
+  .pfproject__prop {
+    grid-template-columns: 74px 1fr;
+    gap: 10px;
+  }
+  .pfproject__actions {
+    gap: 8px;
+  }
+  .pfgallery {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 30px;
+  }
+  .pfgoods {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 30px;
+  }
+  .pfgood__body {
+    padding: 9px 10px 12px;
+  }
+  .pfgood__name {
+    font-size: 11.5px;
+    min-height: 32px;
+  }
+  .pfgood__price {
+    font-size: 13.5px;
+    margin-top: 7px;
+  }
+  .pfshot {
+    padding: 16px;
+  }
+  /* страница проекта на телефоне */
+  .pfproject__media {
+    margin-bottom: 26px;
+  }
+  .pfproject__more {
+    font-size: 16px;
+    margin-bottom: 12px;
+  }
+  .pfgrid--small {
+    grid-template-columns: 1fr 1fr;
+  }
+  /* портфолио на телефоне */
+  .pftabs {
+    gap: 6px;
+    margin-bottom: 18px;
+  }
+  .pftab {
+    padding: 7px 12px;
+    font-size: 11px;
+  }
+  .pfgrid {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .pfcard__text {
+    padding: 10px 10px 13px;
+  }
+  .pfcard__section {
+    font-size: 9.5px;
+    margin-bottom: 3px;
+  }
+  .pfcard__title {
+    font-size: 15px;
+  }
+  /* карточки серий на телефоне: две в ряд */
+  .catgroup__grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  /* карточки разделов - тоже две в ряд */
+  .catcards {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .catcard__name {
+    font-size: 15px;
+  }
+  .catcard--big .catcard__name {
+    font-size: 14px;
+  }
+  .catcard__body {
+    padding: 10px 8px 13px;
+  }
+  .catgroup {
+    margin-bottom: 30px;
+  }
+  .catgroup__title {
+    font-size: 16px;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+  }
+
+  .catgroup__grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .catgroup {
+    margin-bottom: 30px;
+  }
+  .catgroup__title {
+    font-size: 17px;
+    margin-bottom: 12px;
+  }
+  .catcard__body {
+    padding: 9px 8px 12px;
+  }
+  .catcard__name {
+    font-size: 12.5px;
+  }
+  .catcard__count {
+    font-size: 11px;
+    margin-top: 3px;
+  }
   .header {
     padding-top: env(safe-area-inset-top);
   }

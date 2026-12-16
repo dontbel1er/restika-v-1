@@ -13,7 +13,7 @@ page.on("pageerror", (e) => errors.push(String(e).slice(0, 140)));
 // сброс фильтров спрашивает подтверждение - подтверждаем
 page.on("dialog", (d) => d.accept());
 
-await page.goto(BASE + "/catalog", { waitUntil: "networkidle" });
+await page.goto(BASE + "/catalog/all?filters=1", { waitUntil: "networkidle" });
 await page.waitForTimeout(900);
 
 const snap = () =>
@@ -81,7 +81,7 @@ const mob = await browser.newContext({
 });
 const m = await mob.newPage();
 m.on("pageerror", (e) => errors.push("mobile: " + String(e).slice(0, 140)));
-await m.goto(BASE + "/catalog", { waitUntil: "networkidle" });
+await m.goto(BASE + "/catalog/all?filters=1", { waitUntil: "networkidle" });
 await m.waitForTimeout(900);
 const mobState = await m.evaluate(() => {
   const f = document.querySelector(".filters");

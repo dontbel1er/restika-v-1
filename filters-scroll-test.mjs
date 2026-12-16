@@ -11,7 +11,7 @@ const errors = []
 // ---------- десктоп ----------
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
 page.on('pageerror', (e) => errors.push(String(e).slice(0, 140)))
-await page.goto(BASE + '/catalog', { waitUntil: 'networkidle' })
+await page.goto(BASE + '/catalog/all?filters=1', { waitUntil: 'networkidle' })
 await page.waitForSelector('.filters')
 await page.waitForTimeout(500)
 
@@ -70,7 +70,7 @@ const mctx = await browser.newContext({
 })
 const m = await mctx.newPage()
 m.on('pageerror', (e) => errors.push(String(e).slice(0, 140)))
-await m.goto(BASE + '/catalog', { waitUntil: 'networkidle' })
+await m.goto(BASE + '/catalog/all?filters=1', { waitUntil: 'networkidle' })
 await m.waitForSelector('.filters-toggle')
 await m.click('.filters-toggle')
 await m.waitForTimeout(400)

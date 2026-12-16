@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import Chevron from "../components/Chevron";
+import BackLink from "../components/BackLink";
 
 /**
  * Вход и регистрация в личном кабинете.
@@ -91,9 +91,7 @@ export default function Login() {
     return (
       <div className="container page-head page-head--center">
         <div className="breadcrumbs">
-          <Link to="/" className="breadcrumbs__home" aria-label="На главную">
-            <Chevron />
-          </Link>
+          <BackLink />
         </div>
         <h1>Вы уже вошли как {user.name}</h1>
         <p>Можно перейти в личный кабинет или посмотреть избранное.</p>
@@ -115,9 +113,7 @@ export default function Login() {
     <>
       <div className="container page-head page-head--center">
         <div className="breadcrumbs">
-          <Link to="/" className="breadcrumbs__home" aria-label="На главную">
-            <Chevron />
-          </Link>
+          <BackLink />
         </div>
       </div>
 

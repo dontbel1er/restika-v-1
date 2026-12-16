@@ -14,7 +14,7 @@ const page = await ctx.newPage()
 page.on('pageerror', (e) => errors.push(String(e).slice(0, 140)))
 
 // 0. гость: избранное доступно
-await page.goto(BASE + '/catalog', { waitUntil: 'networkidle' })
+await page.goto(BASE + '/catalog/all', { waitUntil: 'networkidle' })
 await page.waitForSelector('.catalog .products .product')
 await page.waitForTimeout(400)
 log.push({
@@ -39,7 +39,7 @@ log.push({
 })
 
 // 2. избранное доступно авторизованному
-await page.goto(BASE + '/catalog', { waitUntil: 'networkidle' })
+await page.goto(BASE + '/catalog/all', { waitUntil: 'networkidle' })
 await page.waitForSelector('.catalog .products .product')
 await page.waitForTimeout(400)
 const heart = page.locator('.catalog .products .product__wish').first()
@@ -109,7 +109,7 @@ const mctx = await browser.newContext({
 })
 const m = await mctx.newPage()
 m.on('pageerror', (e) => errors.push(String(e).slice(0, 140)))
-await m.goto(BASE + '/catalog', { waitUntil: 'networkidle' })
+await m.goto(BASE + '/catalog/all', { waitUntil: 'networkidle' })
 await m.waitForSelector('.catalog .products .product')
 await m.waitForTimeout(400)
 
@@ -141,7 +141,7 @@ await m.fill('.auth__field:nth-of-type(1) input', 'ivan@company.ru')
 await m.fill('.auth__field:nth-of-type(2) input', 'pass')
 await m.click('.auth__submit')
 await m.waitForURL('**/account')
-await m.goto(BASE + '/catalog', { waitUntil: 'networkidle' })
+await m.goto(BASE + '/catalog/all', { waitUntil: 'networkidle' })
 await m.waitForSelector('.catalog .products .product')
 await m.click('.burger')
 await m.waitForTimeout(450)

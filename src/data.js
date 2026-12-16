@@ -1,61 +1,92 @@
+/**
+ * Разделы каталога - те же, что на старой версии сайта
+ * (restikapro.ru/product-category/...).
+ *
+ * Названия и счётчики реальные, структура брендов и серий лежит в
+ * src/catalog-data.js (генерируется скриптом scripts/build-catalog.mjs).
+ */
 export const CATEGORIES = [
   {
+    slug: "stolovye-pribory",
+    title: "Столовые приборы",
+    img: "/img/cat-6.jpg",
+    shape: "wide",
+    count: 403,
+  },
+  {
     slug: "farfor-i-keramicheskaya-posuda",
-    title: "Фарфоровая и керамическая посуда",
+    title: "Фарфор и керамическая посуда",
     img: "/img/cat-1.jpg",
     shape: "wide",
-    count: 1840,
+    count: 4898,
   },
   {
     slug: "barnoe-i-restorannoe-steklo",
-    title: "Посуда из стекла",
+    title: "Барное и ресторанное стекло",
     img: "/img/cat-2.jpg",
     shape: "tall",
-    count: 1240,
+    count: 1248,
   },
   {
     slug: "predmety-servirovki",
-    title: "Сервировка и посуда для подачи",
+    title: "Предметы сервировки",
     img: "/img/cat-3.jpg",
     shape: "round",
-    count: 860,
-  },
-  {
-    slug: "kuhonnyj-inventar",
-    title: "Кухонный инвентарь",
-    img: "/img/cat-4.jpg",
-    shape: "tall2",
-    count: 2130,
+    count: 1933,
   },
   {
     slug: "barnyj-inventar",
     title: "Барный инвентарь",
     img: "/img/cat-5.jpg",
     shape: "tall2",
-    count: 940,
+    count: 327,
   },
   {
-    slug: "stolovye-pribory",
-    title: "Столовые приборы",
+    slug: "kuhonnyj-inventar",
+    title: "Кухонный инвентарь",
+    img: "/img/cat-4.jpg",
+    shape: "tall2",
+    count: 3052,
+  },
+  {
+    slug: "oborudovanie-dlya-kejteringa",
+    title: "Оборудование для кейтеринга",
     img: "/img/cat-6.jpg",
     shape: "wide",
-    count: 2260,
+    count: 170,
+  },
+  {
+    slug: "elektromehanicheskoe-oborudovanie",
+    title: "Электромеханическое оборудование",
+    img: "/img/cat-4.jpg",
+    shape: "tall2",
+    count: 109,
+  },
+  {
+    slug: "tehnologicheskoe-oborudovanie",
+    title: "Технологическое оборудование",
+    img: "/img/cat-5.jpg",
+    shape: "tall2",
+    count: 572,
+  },
+  {
+    slug: "professionalnaya-himiya",
+    title: "Профессиональная химия",
+    img: "/img/cat-1.jpg",
+    shape: "round",
+    count: 125,
+  },
+  {
+    slug: "oborudovanie-dlya-fast-fuda",
+    title: "Оборудование для фаст-фуда",
+    img: "/img/cat-2.jpg",
+    shape: "tall",
+    count: 10,
   },
 ];
 
-export const SUBCATEGORIES = [
-  "Столовые приборы",
-  "Фарфор и керамическая посуда",
-  "Барное и ресторанное стекло",
-  "Предметы сервировки",
-  "Барный инвентарь",
-  "Кухонный инвентарь",
-  "Оборудование для кейтеринга",
-  "Электромеханическое оборудование",
-  "Технологическое оборудование",
-  "Профессиональная химия",
-  "Оборудование для фаст-фуда",
-];
+/** Названия разделов - для выпадающих списков и фильтра. */
+export const SUBCATEGORIES = CATEGORIES.map((c) => c.title);
 
 /** Линейки (коллекции) - первый уровень навигации каталога. */
 export const COLLECTIONS = [
@@ -750,27 +781,6 @@ export const BRAND_TILES = [
   { file: "686b40ab4bd3b3f0cbf1805b_logo_brand-42.jpg", name: "San Jamar" },
   { file: "686b40abb668ce59a9e7eb84_logo_brand-3.jpg", name: "Gimetal" },
   { file: "686b40ab29e6dd98c5282d1e_logo_brand-1.jpg", name: "de Buyer" },
-];
-
-export const PORTFOLIO = [
-  {
-    date: "29/07/2025",
-    title: "Мы на фестивале Дача 2025",
-    img: "/img/IMG_8907-scaled.jpg",
-    cta: "Погрузиться",
-  },
-  {
-    date: "27/07/2025",
-    title: "Тост за стиль - новая коллекция сервировки",
-    img: "/img/p1.jpg",
-    cta: "Подробнее",
-  },
-  {
-    date: "29/07/2025",
-    title: "Тост за лёгкость",
-    img: "/img/cat-2.jpg",
-    cta: "По-любопытствовать",
-  },
 ];
 
 export const NEWS = [

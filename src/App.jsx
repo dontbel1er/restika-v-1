@@ -4,6 +4,8 @@ import Header from "./components/Header";
 import Footer from "./components/Footer";
 import Home from "./pages/Home";
 import Catalog from "./pages/Catalog";
+import Category from "./pages/Category";
+import Categories from "./pages/Categories";
 import Cart from "./pages/Cart";
 import Wishlist from "./pages/Wishlist";
 import Login from "./pages/Login";
@@ -13,6 +15,7 @@ import AboutPage from "./pages/About";
 import ReviewsPage from "./pages/Reviews";
 import ContactsPage from "./pages/Contacts";
 import PortfolioPage from "./pages/Portfolio";
+import PortfolioProject from "./pages/PortfolioProject";
 import NewsPage from "./pages/News";
 import { CartProvider } from "./context/CartContext";
 import { WishlistProvider } from "./context/WishlistContext";
@@ -49,8 +52,10 @@ export default function App() {
           <main>
             <Routes>
               <Route path="/" element={<Home />} />
-              <Route path="/catalog" element={<Catalog />} />
-              <Route path="/catalog/:slug" element={<Catalog />} />
+              <Route path="/catalog" element={<Categories />} />
+              <Route path="/catalog/all" element={<Catalog />} />
+              <Route path="/catalog/:slug" element={<Category />} />
+              <Route path="/catalog/:slug/:series" element={<Catalog />} />
               <Route path="/cart" element={<Cart />} />
               <Route path="/wishlist" element={<Wishlist />} />
               <Route path="/login" element={<Login />} />
@@ -60,6 +65,7 @@ export default function App() {
               <Route path="/reviews" element={<ReviewsPage />} />
               <Route path="/contacts" element={<ContactsPage />} />
               <Route path="/portfolio" element={<PortfolioPage />} />
+              <Route path="/portfolio/:slug" element={<PortfolioProject />} />
               <Route path="/news" element={<NewsPage />} />
               <Route path="*" element={<Home />} />
             </Routes>

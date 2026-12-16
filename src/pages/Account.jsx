@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useWishlist } from "../context/WishlistContext";
 import { useCart } from "../context/CartContext";
-import Chevron from "../components/Chevron";
+import BackLink from "../components/BackLink";
 
 /** Личный кабинет: профиль, избранное, корзина и выход. */
 export default function Account() {
@@ -14,9 +14,7 @@ export default function Account() {
     return (
       <div className="container page-head">
         <div className="breadcrumbs">
-          <Link to="/" className="breadcrumbs__home" aria-label="На главную">
-            <Chevron />
-          </Link>
+          <BackLink />
         </div>
         <div className="cart__empty" style={{ marginTop: 20 }}>
           <h3>Нужно войти</h3>
@@ -53,9 +51,7 @@ export default function Account() {
     <>
       <div className="container page-head">
         <div className="breadcrumbs">
-          <Link to="/" className="breadcrumbs__home" aria-label="На главную">
-            <Chevron />
-          </Link>
+          <BackLink />
         </div>
         <h1>{user.name}</h1>
         <p>Клиент Restika · с нами с {since}</p>{" "}

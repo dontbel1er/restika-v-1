@@ -10,7 +10,7 @@ const log = []
 const errors = []
 page.on('pageerror', (e) => errors.push(String(e).slice(0, 140)))
 
-await page.goto(BASE + '/catalog', { waitUntil: 'networkidle' })
+await page.goto(BASE + '/catalog/all?filters=1', { waitUntil: 'networkidle' })
 await page.waitForSelector('.filters')
 await page.waitForTimeout(600)
 

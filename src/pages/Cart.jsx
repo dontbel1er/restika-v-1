@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useCart } from "../context/CartContext";
-import Chevron from "../components/Chevron";
+import BackLink from "../components/BackLink";
 
 /** Правка №6: корзина не обнуляется при переходе между страницами (persist в localStorage). */
 export default function Cart() {
@@ -10,9 +10,7 @@ export default function Cart() {
     return (
       <div className="container page-head">
         <div className="breadcrumbs">
-          <Link to="/" className="breadcrumbs__home" aria-label="На главную">
-            <Chevron />
-          </Link>
+          <BackLink />
         </div>
         <div className="cart__empty" style={{ marginTop: 20 }}>
           <h3>Корзина пуста</h3>
@@ -29,9 +27,7 @@ export default function Cart() {
     <>
       <div className="container page-head">
         <div className="breadcrumbs">
-          <Link to="/" className="breadcrumbs__home" aria-label="На главную">
-            <Chevron />
-          </Link>
+          <BackLink />
         </div>
         <h1>Корзина</h1>
         <p>

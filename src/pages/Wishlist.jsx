@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { useWishlist } from "../context/WishlistContext";
 import { useCart } from "../context/CartContext";
 import { PRODUCTS } from "../data";
-import Chevron from "../components/Chevron";
+import BackLink from "../components/BackLink";
 
 /** Избранное: товары, отмеченные сердечком на карточке. Разметка - как в корзине. */
 export default function Wishlist() {
@@ -13,14 +13,11 @@ export default function Wishlist() {
     .map((id) => PRODUCTS.find((p) => p.id === id))
     .filter(Boolean);
 
-
   if (!items.length) {
     return (
       <div className="container page-head">
         <div className="breadcrumbs">
-          <Link to="/" className="breadcrumbs__home" aria-label="На главную">
-            <Chevron />
-          </Link>
+          <BackLink />
         </div>
         <div className="cart__empty" style={{ marginTop: 20 }}>
           <h3>В избранном пока пусто</h3>
@@ -42,9 +39,7 @@ export default function Wishlist() {
     <>
       <div className="container page-head">
         <div className="breadcrumbs">
-          <Link to="/" className="breadcrumbs__home" aria-label="На главную">
-            <Chevron />
-          </Link>
+          <BackLink />
         </div>
         <h1>Избранное</h1>
         <p>

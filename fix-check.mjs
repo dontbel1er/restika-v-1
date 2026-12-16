@@ -10,7 +10,7 @@ const log = []
 const errors = []
 page.on('pageerror', (e) => errors.push(String(e).slice(0, 140)))
 
-await page.goto(BASE + '/catalog', { waitUntil: 'networkidle' })
+await page.goto(BASE + '/catalog/all', { waitUntil: 'networkidle' })
 await page.waitForSelector('select.catalog__toolbar select, .catalog__toolbar > div select', { timeout: 20000 })
 await page.waitForSelector('.catalog .products .product', { timeout: 20000 })
 await page.waitForTimeout(400)
@@ -81,7 +81,7 @@ await page.screenshot({ path: `${OUT}/catalog-cards.png`, clip: { x: 300, y: 380
 // 5. мобильный: hover-эффектов нет, апскейл при зажатии
 const mob = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true })
 const m = await mob.newPage()
-await m.goto(BASE + '/catalog', { waitUntil: 'networkidle' })
+await m.goto(BASE + '/catalog/all', { waitUntil: 'networkidle' })
 await m.waitForSelector('select.catalog__toolbar select, .catalog__toolbar > div select', { timeout: 20000 })
 await m.waitForSelector('.catalog .products .product', { timeout: 20000 })
 await m.waitForTimeout(400)

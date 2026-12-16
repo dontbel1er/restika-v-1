@@ -55,7 +55,7 @@ const small = await page.evaluate(() => {
 log.push({ step: 'мелкие тач-таргеты (<40px)', список: small })
 
 // 3. мобильный каталог: сайдбар с фильтрами, выбор линейки
-await page.goto(BASE + '/catalog', { waitUntil: 'networkidle' })
+await page.goto(BASE + '/catalog/all?filters=1', { waitUntil: 'networkidle' })
 await page.waitForTimeout(600)
 await page.click('.filters-toggle')
 await page.waitForTimeout(400)
@@ -95,7 +95,7 @@ log.push({
 await page.screenshot({ path: `${OUT}/pwa-cart-mobile.png` })
 
 // 5. офлайн после визита в каталог
-await page.goto(BASE + '/catalog', { waitUntil: 'networkidle' })
+await page.goto(BASE + '/catalog/all', { waitUntil: 'networkidle' })
 await page.waitForTimeout(1000)
 await ctx.setOffline(true)
 await page.reload({ waitUntil: 'domcontentloaded' }).catch(() => {})

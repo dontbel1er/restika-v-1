@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
   Link,
   useLocation,
+  useNavigate,
   useParams,
   useSearchParams,
 } from "react-router-dom";
@@ -13,14 +14,24 @@ import {
   PRODUCTS,
   SIZES,
   SUBCATEGORIES,
-  SUBCATS_BY_CAT,
   WEIGHT_MAX,
   WEIGHT_MIN,
 } from "../data";
+import { CATALOG, PRODUCT_SERIES } from "../catalog-data";
 import ProductCard from "../components/ProductCard";
 import Chevron from "../components/Chevron";
 import RangeSlider from "../components/RangeSlider";
 import ConfirmDialog from "../components/ConfirmDialog";
+
+/**
+ * Панель фильтров пока скрыта: на странице серии показываем только
+ * карточки товаров, а навигация идёт через разделы и серии.
+ *
+ * Код фильтров на месте и работает. Включить его можно двумя способами:
+ *   - вернуть true в константе SHOW_FILTERS (показывать всегда);
+ *   - добавить к адресу параметр ?filters=1 (разово, удобно для проверки).
+ */
+const SHOW_FILTERS = false;
 
 const GROUPS = [
   { key: "material", label: "Материал товара", items: MATERIALS },
@@ -28,6 +39,15 @@ const GROUPS = [
   { key: "size", label: "Размер", items: SIZES },
   { key: "price", label: "Цена", price: true },
 ];
+
+/** Русское склонение: 1 товар, 2 товара, 5 товаров. */
+function plural(n, one, few, many) {
+  const m10 = n % 10;
+  const m100 = n % 100;
+  if (m10 === 1 && m100 !== 11) return one;
+  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
+  return many;
+}
 
 /** Процент скидки товара (0 - без скидки). */
 const discountOf = (p) =>
@@ -47,11 +67,15 @@ const SORTS = [
  * «Линейка» - первый фильтр, «Категория» - второй, оба сужают список товаров.
  */
 export default function Catalog() {
-  const { slug } = useParams();
+  // /catalog/<раздел>/<серия> - серия открыта с карточки в разделе
+  const { slug, series: seriesSlug } = useParams();
   const [params, setParams] = useSearchParams();
   const location = useLocation();
+  const navigate = useNavigate();
   const q = (params.get("q") || "").toLowerCase();
   const sort = params.get("sort") || "popular";
+  // панель фильтров скрыта по умолчанию, но включается адресом ?filters=1
+  const filtersVisible = SHOW_FILTERS || params.get("filters") === "1";
 
   // Несколько групп фильтров могут быть раскрыты одновременно.
   const [openGroups, setOpenGroups] = useState(["cat"]);
@@ -109,20 +133,73 @@ export default function Catalog() {
     else setStock(updater);
   };
 
-  // Переход из меню шапки (?cat=...) - отмечаем категорию в фильтре.
+  // Серии каждого раздела - из каталога старого сайта.
+  const seriesNamesByCat = useMemo(() => {
+    const acc = {};
+    for (const cat of Object.values(CATALOG)) {
+      const names = [];
+      for (const g of cat.groups) for (const s of g.series) names.push(s.name);
+      acc[cat.name] = names;
+    }
+    return acc;
+  }, []);
+
+  const category = CATEGORIES.find((c) => c.slug === slug);
+  const catData = CATALOG[slug];
+  // серия открытой страницы: её название, бренд и счётчик с сайта
+  const currentSeries = (() => {
+    if (!catData || !seriesSlug) return null;
+    for (const g of catData.groups) {
+      const found = g.series.find((x) => x.slug === seriesSlug);
+      if (found) return { ...found, brand: g.name };
+    }
+    return null;
+  })();
+
+  // Соседние серии раздела - показываем внизу страницы серии,
+  // чтобы с было видно масштаб раздела и можно было перейти дальше.
+  const siblingSeries = useMemo(() => {
+    if (!catData || !currentSeries) return [];
+    const out = [];
+    for (const g of catData.groups) {
+      for (const s of g.series) {
+        if (s.slug === currentSeries.slug) continue;
+        out.push({ ...s, brand: g.name });
+      }
+    }
+    return out.slice(0, 12);
+  }, [catData, currentSeries]);
+
+  // Категория берётся из адреса: ?cat=... или из раздела /catalog/<slug>.
   // Каждый следующий выбор заменяет предыдущий, а не добавляет вторую.
   const catParam = params.get("cat") || "";
+  const catFromSlug = category ? category.title : "";
   useEffect(() => {
-    const cats = catParam ? catParam.split(",").filter(Boolean) : [];
+    const cats = catParam
+      ? catParam.split(",").filter(Boolean)
+      : catFromSlug
+        ? [catFromSlug]
+        : [];
     setPicked((p) => {
       if (p.cat.join("|") === cats.join("|")) return p;
       const next = { ...p, cat: cats };
-      // подкатегории и бренды приходят в согласии с новой категорией
-      const allowedSubs = new Set(cats.flatMap((c) => SUBCATS_BY_CAT[c] || []));
-      next.sub = p.sub.filter((sc) => allowedSubs.has(sc));
+      // серии приходят в согласии с новым разделом
+      next.sub = p.sub.filter((sc) =>
+        cats.some((c) => (seriesNamesByCat[c] || []).includes(sc)),
+      );
       return next;
     });
-  }, [catParam]);
+  }, [catParam, catFromSlug]);
+
+  // Серия из адреса (/catalog/<раздел>/<серия>) - тоже отмечается в фильтре.
+  const seriesFromSlug = currentSeries ? currentSeries.name : "";
+  useEffect(() => {
+    if (!seriesFromSlug) return;
+    setPicked((p) => {
+      if (p.sub.join("|") === seriesFromSlug) return p;
+      return { ...p, sub: [seriesFromSlug] };
+    });
+  }, [seriesFromSlug]);
 
   // сохраняем фильтры в адресе страницы
   useEffect(() => {
@@ -132,8 +209,10 @@ export default function Catalog() {
       else n.delete(key);
     };
     put("collection", picked.collection.join(","));
-    put("cat", picked.cat.join(","));
-    put("sub", picked.sub.join(","));
+    // раздел и серия заданы путём (/catalog/<раздел>/<серия>) -
+    // в параметрах адреса их не дублируем
+    if (!slug) put("cat", picked.cat.join(","));
+    if (!slug) put("sub", picked.sub.join(","));
     put("brand", picked.brand.join(","));
     put("material", picked.material.join(","));
     put("size", picked.size.join(","));
@@ -145,7 +224,11 @@ export default function Catalog() {
     if (n.toString() !== params.toString()) setParams(n, { replace: true });
   }, [picked, price, weight, stock]);
 
-  const category = CATEGORIES.find((c) => c.slug === slug);
+  // Товары открытой серии - по привязке PRODUCT_SERIES (серия -> товары).
+  const seriesProducts = useMemo(() => {
+    if (!seriesSlug) return [];
+    return PRODUCTS.filter((p) => PRODUCT_SERIES[p.id]?.series === seriesSlug);
+  }, [seriesSlug]);
 
   // Сколько товаров в каждой линейке - показываем счётчик у фильтра.
   const countInCollection = useMemo(() => {
@@ -181,21 +264,15 @@ export default function Catalog() {
     return acc;
   }, []);
 
-  // Подкатегории в выбранных категориях. Недоступные тоже показываем -
-  // с подсказкой, почему их нельзя выбрать.
+  // Серии для фильтра: те, что есть в каталоге (из данных старого сайта).
   const subcatsInScope = useMemo(() => {
     const cats = editPicked.cat;
-    const all = cats.length
-      ? [...new Set(cats.flatMap((c) => SUBCATS_BY_CAT[c] || []))]
-      : [...new Set(Object.values(SUBCATS_BY_CAT).flat())];
-    // серию показываем, только если в выбранных категориях есть товары
-    // с этой серией - иначе выбор даёт пустой список
-    const live = new Set(
-      PRODUCTS.filter(
-        (p) => p.sub && (!cats.length || cats.includes(p.cat)),
-      ).map((p) => p.sub),
-    );
-    return all.filter((sc) => live.has(sc)).sort();
+    const out = new Set();
+    for (const cat of Object.values(CATALOG)) {
+      if (cats.length && !cats.includes(cat.name)) continue;
+      for (const g of cat.groups) for (const s of g.series) out.add(s.name);
+    }
+    return [...out].sort();
   }, [editPicked.cat]);
 
   // Сколько товаров у серии - по этим данным считаем, какие бренды
@@ -203,8 +280,9 @@ export default function Catalog() {
   const countBySub = useMemo(() => {
     const acc = {};
     PRODUCTS.forEach((p) => {
-      if (!p.sub) return;
-      acc[p.sub] = (acc[p.sub] || 0) + 1;
+      const s = PRODUCT_SERIES[p.id];
+      if (!s) return;
+      acc[s.seriesName] = (acc[s.seriesName] || 0) + 1;
     });
     return acc;
   }, []);
@@ -213,20 +291,23 @@ export default function Catalog() {
   const brandsWithSub = useMemo(() => {
     const acc = {};
     PRODUCTS.forEach((p) => {
-      if (!p.sub) return;
-      (acc[p.sub] = acc[p.sub] || new Set()).add(p.brand);
+      const s = PRODUCT_SERIES[p.id];
+      if (!s) return;
+      (acc[s.seriesName] = acc[s.seriesName] || new Set()).add(p.brand);
     });
     return acc;
   }, []);
 
-  // Категории, которым принадлежит подкатегория (обратная к SUBCATS_BY_CAT).
+  // Разделы, которым принадлежит серия (из каталога старого сайта).
   const catsBySub = useMemo(() => {
     const acc = {};
-    Object.entries(SUBCATS_BY_CAT).forEach(([cat, subs]) => {
-      subs.forEach((sc) => {
-        (acc[sc] = acc[sc] || []).push(cat);
-      });
-    });
+    for (const cat of Object.values(CATALOG)) {
+      for (const g of cat.groups) {
+        for (const s of g.series) {
+          (acc[s.name] = acc[s.name] || []).push(cat.name);
+        }
+      }
+    }
     return acc;
   }, []);
 
@@ -296,7 +377,8 @@ export default function Catalog() {
   };
 
   const list = useMemo(() => {
-    let out = PRODUCTS.slice();
+    // открыта серия - показываем только её товары
+    let out = seriesSlug ? seriesProducts.slice() : PRODUCTS.slice();
     if (q) {
       out = out.filter((p) => {
         const coll = COLLECTIONS.find((c) => c.id === p.collection);
@@ -345,11 +427,11 @@ export default function Catalog() {
           ? p[group].filter((v) => v !== value)
           : [...p[group], value],
       };
-      // категория и подкатегория связаны: меняем категорию - убираем чужие подкатегории
+      // раздел и серия связаны: меняем раздел - убираем чужие серии
       if (group === "cat") {
         const cats = next.cat.length ? next.cat : [];
         next.sub = p.sub.filter((sc) =>
-          cats.some((c) => (SUBCATS_BY_CAT[c] || []).includes(sc)),
+          cats.some((c) => (seriesNamesByCat[c] || []).includes(sc)),
         );
       }
       return next;
@@ -399,30 +481,34 @@ export default function Catalog() {
 
   // Выбор бренда: снимаем линейки, в которых его нет.
   // Выбор подкатегории: подтягивает её бренд и категорию.
+  // Выбор серии: это переход на страницу серии - как на старом сайте.
+  // Внутри серии остаются фильтры по бренду, линейке и параметрам.
   const toggleSub = (sub) => {
-    const brands = [...(brandsBySub[sub] || [])];
-    const cats = catsBySub[sub] || [];
-    updatePicked((p) => {
-      const nextSub = p.sub.includes(sub)
-        ? p.sub.filter((v) => v !== sub)
-        : [...p.sub, sub];
-      if (!nextSub.length) {
-        return { ...p, sub: nextSub };
+    const cat = (catsBySub[sub] || [])[0];
+    const catSlug = CATEGORIES.find((c) => c.title === cat)?.slug;
+    // ищем серию по slug в каталоге раздела
+    const catData = CATALOG[catSlug];
+    let seriesSlug = "";
+    if (catData) {
+      for (const g of catData.groups) {
+        const found = g.series.find((x) => x.name === sub);
+        if (found) {
+          seriesSlug = found.slug;
+          break;
+        }
       }
-      // категория серии добавляется к выбранным
-      const nextCat = [...p.cat];
-      cats.forEach((c) => {
-        if (!nextCat.includes(c)) nextCat.push(c);
-      });
-      // бренды без выбранной серии отпадают
-      const nextBrand = p.brand.filter((b) => brands.includes(b));
-      return {
-        ...p,
-        sub: nextSub,
-        cat: nextCat,
-        brand: nextBrand,
-      };
-    });
+    }
+    if (catSlug && seriesSlug) {
+      navigate(`/catalog/${catSlug}/${seriesSlug}`);
+      return;
+    }
+    // серии нет в каталоге - просто снимаем/ставим фильтр
+    updatePicked((p) => ({
+      ...p,
+      sub: p.sub.includes(sub)
+        ? p.sub.filter((v) => v !== sub)
+        : [...p.sub, sub],
+    }));
   };
 
   // Выбор бренда: снимает линейки, в которых его нет.
@@ -514,19 +600,58 @@ export default function Catalog() {
           <Link to="/" className="breadcrumbs__home" aria-label="На главную">
             <Chevron />
           </Link>
+          {category && (
+            <>
+              <span className="breadcrumbs__sep">›</span>
+              <Link
+                to={`/catalog/${category.slug}`}
+                className="breadcrumbs__link"
+              >
+                {category.title}
+              </Link>
+            </>
+          )}
+          {currentSeries && (
+            <>
+              <span className="breadcrumbs__sep">›</span>
+              <span>{currentSeries.name}</span>
+            </>
+          )}
         </div>
-        <h1>{category ? category.title : "Каталог продукции"}</h1>
+        <h1>
+          {currentSeries
+            ? currentSeries.name
+            : category
+              ? category.title
+              : "Каталог продукции"}
+        </h1>
         <p>
-          {category
-            ? `${category.count} товаров в разделе. Подбор под заведение, отгрузка со склада за 1 день.`
-            : "12 000 позиций: фарфор и керамика, стекло, столовые приборы, сервировка, бар, кухонный инвентарь, оборудование и химия."}
+          {currentSeries
+            ? currentSeries.brand
+              ? `Серия бренда ${currentSeries.brand}. ${
+                  currentSeries.count > 0
+                    ? `${currentSeries.count} позиций на сайте`
+                    : "Поступление ожидается"
+                }${
+                  seriesProducts.length &&
+                  seriesProducts.length < currentSeries.count
+                    ? `, в прототипе показаны ${seriesProducts.length}.`
+                    : "."
+                }`
+              : "Серия посуды и инвентаря."
+            : category
+              ? `${category.count} товаров в разделе. Подбор под заведение, отгрузка со склада за 1 день.`
+              : "12 000 позиций: фарфор и керамика, стекло, столовые приборы, сервировка, бар, кухонный инвентарь, оборудование и химия."}
         </p>
       </div>
 
       <section className="section section--tight">
         <div className="container">
-          <div className="catalog">
-            <aside className={`filters${filtersOpen ? " is-open" : ""}`}>
+          <div className={`catalog${filtersVisible ? "" : " catalog--wide"}`}>
+            <aside
+              className={`filters${filtersOpen ? " is-open" : ""}`}
+              hidden={!filtersVisible}
+            >
               <div className="filters__head">
                 <strong style={{ fontSize: 14 }}>Фильтры</strong>
                 <div style={{ display: "flex", gap: 14 }}>
@@ -564,7 +689,24 @@ export default function Catalog() {
                       <input
                         type="checkbox"
                         checked={editPicked.cat.includes(c)}
-                        onChange={() => toggle("cat", c)}
+                        onChange={() => {
+                          // внутри раздела выбор категории - это переход
+                          // на другой раздел каталога
+                          if (slug) {
+                            const current = CATEGORIES.find(
+                              (x) => x.slug === slug,
+                            );
+                            // сняли текущий раздел - возвращаемся в общий каталог
+                            if (current && current.title === c) {
+                              navigate("/catalog");
+                              return;
+                            }
+                            const to = CATEGORIES.find((x) => x.title === c);
+                            if (to) navigate(`/catalog/${to.slug}`);
+                            return;
+                          }
+                          toggle("cat", c);
+                        }}
                       />
                       {c}
                     </label>
@@ -850,12 +992,14 @@ export default function Catalog() {
                   {q && <> по запросу «{params.get("q")}»</>}
                 </span>
                 <div style={{ display: "flex", gap: 10 }}>
-                  <button
-                    className="select filters-toggle"
-                    onClick={toggleFilters}
-                  >
-                    Фильтры ▾
-                  </button>
+                  {filtersVisible && (
+                    <button
+                      className="select filters-toggle"
+                      onClick={toggleFilters}
+                    >
+                      Фильтры ▾
+                    </button>
+                  )}
                   <select
                     className="select"
                     value={sort}
@@ -933,6 +1077,52 @@ export default function Catalog() {
                       }
                     />
                   ))}
+                </div>
+              )}
+
+              {/* Другие серии раздела - подсказка, куда идти дальше */}
+              {currentSeries && siblingSeries.length > 0 && (
+                <div className="seriess">
+                  <h2 className="seriess__title">
+                    Другие серии раздела
+                    {category ? ` «${category.title}»` : ""}
+                  </h2>
+                  <div className="seriess__grid">
+                    {siblingSeries.map((s) => (
+                      <Link
+                        key={`${s.brand}|${s.slug}`}
+                        to={`/catalog/${slug}/${s.slug}`}
+                        className="seriescard"
+                      >
+                        <span className="seriescard__media">
+                          {s.img ? (
+                            <img
+                              src={s.img}
+                              alt=""
+                              loading="lazy"
+                              onError={(e) => {
+                                // если фото не загрузилось - карточка остаётся чистой
+                                e.currentTarget.style.display = "none";
+                              }}
+                            />
+                          ) : (
+                            <span
+                              className="seriescard__noimg"
+                              aria-hidden="true"
+                            />
+                          )}
+                        </span>
+                        <span className="seriescard__body">
+                          <span className="seriescard__name">{s.name}</span>
+                          <span className="seriescard__count">
+                            {s.count > 0
+                              ? `${s.count} ${plural(s.count, "товар", "товара", "товаров")}`
+                              : "скоро"}
+                          </span>
+                        </span>
+                      </Link>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>
