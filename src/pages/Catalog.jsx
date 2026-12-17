@@ -24,12 +24,14 @@ import RangeSlider from "../components/RangeSlider";
 import ConfirmDialog from "../components/ConfirmDialog";
 
 /**
- * Панель фильтров пока скрыта: на странице серии показываем только
- * карточки товаров, а навигация идёт через разделы и серии.
+ * Панель фильтров по умолчанию скрыта.
  *
- * Код фильтров на месте и работает. Включить его можно двумя способами:
- *   - вернуть true в константе SHOW_FILTERS (показывать всегда);
- *   - добавить к адресу параметр ?filters=1 (разово, удобно для проверки).
+ * Код фильтров на месте и работает. Включить его можно тремя способами:
+ *   - вернуть true в константе SHOW_FILTERS (показывать везде);
+ *   - добавить к адресу параметр ?filters=1 (разово, удобно для проверки);
+ *   - открыть страницу серии: там фильтры нужны, чтобы сузить подборку
+ *     внутри серии (раздел, серия и бренд там заданы адресом, поэтому
+ *     эти группы из панели убираются).
  */
 const SHOW_FILTERS = false;
 
@@ -75,10 +77,17 @@ export default function Catalog() {
   const q = (params.get("q") || "").toLowerCase();
   const sort = params.get("sort") || "popular";
   // панель фильтров скрыта по умолчанию, но включается адресом ?filters=1
-  const filtersVisible = SHOW_FILTERS || params.get("filters") === "1";
+  // и всегда открыта на странице серии
+  const isSeriesPage = Boolean(slug && seriesSlug);
+  const filtersVisible =
+    SHOW_FILTERS || params.get("filters") === "1" || isSeriesPage;
 
   // Несколько групп фильтров могут быть раскрыты одновременно.
-  const [openGroups, setOpenGroups] = useState(["cat"]);
+  // На странице серии группа «Категория» скрыта, поэтому первой
+  // открываем «Линейку».
+  const [openGroups, setOpenGroups] = useState(
+    slug && seriesSlug ? ["collection"] : ["cat"],
+  );
   const toggleGroup = (key) =>
     setOpenGroups((groups) =>
       groups.includes(key) ? groups.filter((g) => g !== key) : [...groups, key],
@@ -231,13 +240,16 @@ export default function Catalog() {
   }, [seriesSlug]);
 
   // Сколько товаров в каждой линейке - показываем счётчик у фильтра.
+  // На странице серии считаем по товарам этой серии, иначе счётчик
+  // показывал бы товары всего каталога.
   const countInCollection = useMemo(() => {
     const acc = {};
-    PRODUCTS.forEach((p) => {
+    const scope = seriesSlug ? seriesProducts : PRODUCTS;
+    scope.forEach((p) => {
       acc[p.collection] = (acc[p.collection] || 0) + 1;
     });
     return acc;
-  }, []);
+  }, [seriesSlug, seriesProducts]);
 
   // Бренды, которые реально есть в выбранных линейках, - иначе фильтр «Бренд» предлагает пустое.
   const brandsInScope = useMemo(() => {
@@ -555,7 +567,8 @@ export default function Catalog() {
       });
     setParams({});
     // после сброса открыта только «Категория», остальные группы закрыты
-    setOpenGroups(["cat"]);
+    // (на странице серии «Категория» скрыта - открываем «Линейку»)
+    setOpenGroups(slug && seriesSlug ? ["collection"] : ["cat"]);
   };
 
   // Диалог подтверждения в стиле сайта (вместо браузерного alert)
@@ -672,120 +685,127 @@ export default function Catalog() {
                 </div>
               </div>
 
-              {/* Категория — первый фильтр, внутри него вложена подкатегория */}
-              <div
-                className={`filters__group${openGroups.includes("cat") ? " is-open" : ""}`}
-                data-group="cat"
-              >
-                <button
-                  className="filters__label"
-                  onClick={() => toggleGroup("cat")}
+              {/* Категория — первый фильтр, внутри него вложена подкатегория.
+                  На странице серии раздел и серия заданы адресом, поэтому
+                  группа не показывается. */}
+              {!isSeriesPage && (
+                <div
+                  className={`filters__group${openGroups.includes("cat") ? " is-open" : ""}`}
+                  data-group="cat"
                 >
-                  Категория<i>+</i>
-                </button>
-                <div className="filters__list">
-                  {SUBCATEGORIES.map((c) => (
-                    <label key={c}>
-                      <input
-                        type="checkbox"
-                        checked={editPicked.cat.includes(c)}
-                        onChange={() => {
-                          // внутри раздела выбор категории - это переход
-                          // на другой раздел каталога
-                          if (slug) {
-                            const current = CATEGORIES.find(
-                              (x) => x.slug === slug,
-                            );
-                            // сняли текущий раздел - возвращаемся в общий каталог
-                            if (current && current.title === c) {
-                              navigate("/catalog");
+                  <button
+                    className="filters__label"
+                    onClick={() => toggleGroup("cat")}
+                  >
+                    Категория<i>+</i>
+                  </button>
+                  <div className="filters__list">
+                    {SUBCATEGORIES.map((c) => (
+                      <label key={c}>
+                        <input
+                          type="checkbox"
+                          checked={editPicked.cat.includes(c)}
+                          onChange={() => {
+                            // внутри раздела выбор категории - это переход
+                            // на другой раздел каталога
+                            if (slug) {
+                              const current = CATEGORIES.find(
+                                (x) => x.slug === slug,
+                              );
+                              // сняли текущий раздел - возвращаемся в общий каталог
+                              if (current && current.title === c) {
+                                navigate("/catalog");
+                                return;
+                              }
+                              const to = CATEGORIES.find((x) => x.title === c);
+                              if (to) navigate(`/catalog/${to.slug}`);
                               return;
                             }
-                            const to = CATEGORIES.find((x) => x.title === c);
-                            if (to) navigate(`/catalog/${to.slug}`);
-                            return;
-                          }
-                          toggle("cat", c);
-                        }}
-                      />
-                      {c}
-                    </label>
-                  ))}
+                            toggle("cat", c);
+                          }}
+                        />
+                        {c}
+                      </label>
+                    ))}
 
-                  {/* вложенный уровень: подкатегория внутри категории */}
-                  <div
-                    className={`filters__nested${openGroups.includes("sub") ? " is-open" : ""}`}
-                  >
-                    <button
-                      className="filters__nested-label"
-                      onClick={() => toggleGroup("sub")}
+                    {/* вложенный уровень: подкатегория внутри категории */}
+                    <div
+                      className={`filters__nested${openGroups.includes("sub") ? " is-open" : ""}`}
                     >
-                      Подкатегория<i>+</i>
-                    </button>
-                    {!editPicked.cat.length && (
-                      <p className="filters__nested-hint">
-                        Подкатегории относятся к категории, выберите её выше,
-                        чтобы уточнить подбор.
-                      </p>
-                    )}
-                    <div className="filters__nested-list">
-                      {subcatsInScope.map((sc) => {
-                        const allowed = subcatAllowed(sc);
-                        const n = countBySub[sc] || 0;
-                        return (
-                          <label
-                            key={sc}
-                            className={allowed ? "" : "is-disabled"}
-                            title={subcatHint(sc)}
-                          >
-                            <input
-                              type="checkbox"
-                              disabled={!allowed}
-                              checked={editPicked.sub.includes(sc)}
-                              onChange={() => toggleSub(sc)}
-                            />
-                            {sc}
-                            <span className="filters__count">{n}</span>
-                          </label>
-                        );
-                      })}
+                      <button
+                        className="filters__nested-label"
+                        onClick={() => toggleGroup("sub")}
+                      >
+                        Подкатегория<i>+</i>
+                      </button>
+                      {!editPicked.cat.length && (
+                        <p className="filters__nested-hint">
+                          Подкатегории относятся к категории, выберите её выше,
+                          чтобы уточнить подбор.
+                        </p>
+                      )}
+                      <div className="filters__nested-list">
+                        {subcatsInScope.map((sc) => {
+                          const allowed = subcatAllowed(sc);
+                          const n = countBySub[sc] || 0;
+                          return (
+                            <label
+                              key={sc}
+                              className={allowed ? "" : "is-disabled"}
+                              title={subcatHint(sc)}
+                            >
+                              <input
+                                type="checkbox"
+                                disabled={!allowed}
+                                checked={editPicked.sub.includes(sc)}
+                                onChange={() => toggleSub(sc)}
+                              />
+                              {sc}
+                              <span className="filters__count">{n}</span>
+                            </label>
+                          );
+                        })}
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
+              )}
 
-              {/* Бренд — подкатегории закреплены за ним */}
-              <div
-                className={`filters__group${openGroups.includes("brand") ? " is-open" : ""}`}
-                data-group="brand"
-              >
-                <button
-                  className="filters__label"
-                  onClick={() => toggleGroup("brand")}
+              {/* Бренд — на странице серии бренд задан самой серией,
+                  поэтому группу не показываем */}
+              {!isSeriesPage && (
+                <div
+                  className={`filters__group${openGroups.includes("brand") ? " is-open" : ""}`}
+                  data-group="brand"
                 >
-                  Бренд<i>+</i>
-                </button>
-                <div className="filters__list">
-                  {BRANDS.map((b) => {
-                    const allowed = brandAllowed(b);
-                    return (
-                      <label
-                        key={b}
-                        className={allowed ? "" : "is-disabled"}
-                        title={brandHint(b)}
-                      >
-                        <input
-                          type="checkbox"
-                          disabled={!allowed}
-                          checked={editPicked.brand.includes(b)}
-                          onChange={() => toggleBrand(b)}
-                        />
-                        {b}
-                      </label>
-                    );
-                  })}
+                  <button
+                    className="filters__label"
+                    onClick={() => toggleGroup("brand")}
+                  >
+                    Бренд<i>+</i>
+                  </button>
+                  <div className="filters__list">
+                    {BRANDS.map((b) => {
+                      const allowed = brandAllowed(b);
+                      return (
+                        <label
+                          key={b}
+                          className={allowed ? "" : "is-disabled"}
+                          title={brandHint(b)}
+                        >
+                          <input
+                            type="checkbox"
+                            disabled={!allowed}
+                            checked={editPicked.brand.includes(b)}
+                            onChange={() => toggleBrand(b)}
+                          />
+                          {b}
+                        </label>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
+              )}
 
               {/* Линейка — связана с брендом */}
               <div
@@ -801,17 +821,25 @@ export default function Catalog() {
                 <div className="filters__list">
                   {COLLECTIONS.map((c) => {
                     const allowed = collectionAllowed(c.id);
+                    // на странице серии линейка без товаров серии недоступна
+                    const inSeries =
+                      !seriesSlug || (countInCollection[c.id] || 0) > 0;
+                    const enabled = allowed && inSeries;
                     return (
                       <label
                         key={c.id}
-                        className={allowed ? "" : "is-disabled"}
+                        className={enabled ? "" : "is-disabled"}
                         title={
-                          allowed ? "" : "В этой линейке нет выбранного бренда"
+                          enabled
+                            ? ""
+                            : !inSeries
+                              ? "В этой серии нет товаров этой линейки"
+                              : "В этой линейке нет выбранного бренда"
                         }
                       >
                         <input
                           type="checkbox"
-                          disabled={!allowed}
+                          disabled={!enabled}
                           checked={editPicked.collection.includes(c.id)}
                           onChange={() => toggleCollection(c.id)}
                         />
@@ -1020,8 +1048,10 @@ export default function Catalog() {
                 </div>
               </div>
 
-              {/* Хлебные крошки: выбранные линейки и категории */}
-              {(selectedCollections.length > 0 || picked.cat.length > 0) && (
+              {/* Хлебные крошки: выбранные линейки и категории.
+                  Раздел на странице серии задан адресом - чип не нужен. */}
+              {(selectedCollections.length > 0 ||
+                (!isSeriesPage && picked.cat.length > 0)) && (
                 <div className="catalog__chips">
                   {selectedCollections.map((c) => (
                     <button
@@ -1033,16 +1063,17 @@ export default function Catalog() {
                       <i>×</i>
                     </button>
                   ))}
-                  {picked.cat.map((c) => (
-                    <button
-                      key={c}
-                      className="catalog__chip"
-                      onClick={() => toggle("cat", c)}
-                    >
-                      {c}
-                      <i>×</i>
-                    </button>
-                  ))}
+                  {!isSeriesPage &&
+                    picked.cat.map((c) => (
+                      <button
+                        key={c}
+                        className="catalog__chip"
+                        onClick={() => toggle("cat", c)}
+                      >
+                        {c}
+                        <i>×</i>
+                      </button>
+                    ))}
                 </div>
               )}
 

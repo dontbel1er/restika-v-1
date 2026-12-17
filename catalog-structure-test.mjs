@@ -16,7 +16,9 @@ const errors = [];
 page.on("pageerror", (e) => errors.push(String(e).slice(0, 160)));
 
 // 1. страница раздела: блоки брендов и карточки серий
-await page.goto(BASE + "/catalog/stolovye-pribory", { waitUntil: "networkidle" });
+await page.goto(BASE + "/catalog/stolovye-pribory", {
+  waitUntil: "networkidle",
+});
 await page.waitForSelector(".catcard");
 await page.waitForTimeout(600);
 
@@ -52,18 +54,20 @@ const series = await page.evaluate(() => ({
 log.push({ шаг: "2. серия", карточка: cardText, ...series });
 await page.screenshot({ path: `${OUT}/catalog-series.png` });
 
-// 3. фильтр «Бренд» на странице серии работает
-// (панель скрыта по умолчанию - включаем её адресом ?filters=1)
-await page.goto(page.url() + "?filters=1", { waitUntil: "networkidle" });
+// 3. на странице серии фильтры открыты, но группы, заданные адресом
+// («Категория», «Подкатегория», «Бренд»), убраны
 await page.waitForTimeout(600);
-const brand = page.locator('.filters__group[data-group="brand"]');
-if (!(await brand.evaluate((el) => el.classList.contains("is-open")))) {
-  await brand.locator(".filters__label").click();
-  await page.waitForTimeout(300);
-}
-const brandRows = await brand.locator(".filters__list label").count();
+const seriesGroups = await page
+  .locator(".filters__group")
+  .evaluateAll((els) => els.map((e) => e.dataset.group));
 const filtersVisible = await page.locator(".filters").isVisible();
-log.push({ шаг: "3. фильтр бренда", вариантов: brandRows, панельВидна: filtersVisible });
+const hiddenGroups = ["cat", "brand"].filter((g) => seriesGroups.includes(g));
+log.push({
+  шаг: "3. фильтры на странице серии",
+  панельВидна: filtersVisible,
+  группы: seriesGroups,
+  лишнихГрупп: hiddenGroups,
+});
 
 // 4. все разделы каталога открываются
 const cats = [
@@ -85,7 +89,11 @@ for (const c of cats) {
   await page.waitForTimeout(400);
   catsState.push({
     раздел: c,
-    заголовок: await page.locator("h1").first().innerText().catch(() => "нет"),
+    заголовок: await page
+      .locator("h1")
+      .first()
+      .innerText()
+      .catch(() => "нет"),
     брендов: await page.locator(".catgroup").count(),
     серий: await page.locator(".catcard").count(),
   });
