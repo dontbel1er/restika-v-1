@@ -685,7 +685,7 @@ export default function Catalog() {
                 </div>
               </div>
 
-              {/* Категория — первый фильтр, внутри него вложена подкатегория.
+              {/* Категория - первый фильтр, внутри него вложена подкатегория.
                   На странице серии раздел и серия заданы адресом, поэтому
                   группа не показывается. */}
               {!isSeriesPage && (
@@ -771,7 +771,7 @@ export default function Catalog() {
                 </div>
               )}
 
-              {/* Бренд — на странице серии бренд задан самой серией,
+              {/* Бренд - на странице серии бренд задан самой серией,
                   поэтому группу не показываем */}
               {!isSeriesPage && (
                 <div
@@ -807,7 +807,7 @@ export default function Catalog() {
                 </div>
               )}
 
-              {/* Линейка — связана с брендом */}
+              {/* Линейка - связана с брендом */}
               <div
                 className={`filters__group${openGroups.includes("collection") ? " is-open" : ""}`}
                 data-group="collection"
@@ -982,7 +982,7 @@ export default function Catalog() {
                 </div>
               ))}
 
-              {/* Наличие — один boolean-чекбокс: только товары со склада */}
+              {/* Наличие - один boolean-чекбокс: только товары со склада */}
               <div
                 className={`filters__group${openGroups.includes("stock") ? " is-open" : ""}`}
                 data-group="stock"

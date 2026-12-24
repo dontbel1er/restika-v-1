@@ -30,9 +30,9 @@ const decode = (s) =>
     .replace(/&nbsp;/g, " ")
     .replace(/&laquo;/g, "«")
     .replace(/&raquo;/g, "»")
-    .replace(/&ndash;/g, "–")
-    .replace(/&mdash;/g, "—")
-    .replace(/&#8212;/g, "—")
+    .replace(/&ndash;/g, "-")
+    .replace(/&mdash;/g, "-")
+    .replace(/&#8212;/g, "-")
     .replace(/<[^>]+>/g, " ")
     .replace(/\s+/g, " ")
     .trim();

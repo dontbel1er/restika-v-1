@@ -47,7 +47,7 @@ await page.waitForTimeout(400);
 log.push({ step: "выбраны две линейки", ...(await snap()) });
 await page.screenshot({ path: `${OUT}/catalog-collections.png` });
 
-// добавляем категорию — пересечение с линейками
+// добавляем категорию - пересечение с линейками
 const cat = page.locator('.filters__group[data-group="cat"]');
 await cat.locator(".filters__label").click();
 await page.waitForTimeout(300);
@@ -60,7 +60,7 @@ await page.waitForTimeout(400);
 log.push({ step: "добавлена категория", ...(await snap()) });
 await page.screenshot({ path: `${OUT}/catalog-categories.png` });
 
-// снимаем чип — фильтр снимается
+// снимаем чип - фильтр снимается
 await page.locator(".catalog__chip").first().click();
 await page.waitForTimeout(400);
 log.push({ step: "снят первый чип", ...(await snap()) });

@@ -14,7 +14,7 @@ await page.locator('.product__add').first().click()
 await page.waitForTimeout(400)
 log.push({ step: 'после добавления на главной', badge: await page.locator('.cart-btn__count').innerText() })
 
-// 2. перейти в каталог через дропдаун шапки — счётчик должен сохраниться
+// 2. перейти в каталог через дропдаун шапки - счётчик должен сохраниться
 await page.hover('.header__cat')
 await page.waitForTimeout(400)
 await page.click('.cat-dropdown__all')
@@ -36,7 +36,7 @@ log.push({
   total: await page.locator('.cart__sumline.total span').last().innerText(),
 })
 
-// 5. перезагрузка — корзина не должна обнулиться
+// 5. перезагрузка - корзина не должна обнулиться
 await page.reload({ waitUntil: 'networkidle' })
 await page.waitForTimeout(600)
 log.push({ step: 'после F5', rows: await page.locator('.cart__row').count(), badge: await page.locator('.cart-btn__count').innerText() })

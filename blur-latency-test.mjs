@@ -12,7 +12,7 @@ page.on('pageerror', (e) => errors.push(String(e).slice(0, 140)))
 await page.goto(BASE + '/', { waitUntil: 'networkidle' })
 await page.waitForTimeout(1200)
 
-// t0 ставится в момент клика внутри страницы — так задержка измеряется честно
+// t0 ставится в момент клика внутри страницы - так задержка измеряется честно
 await page.evaluate(() => {
   window.__samples = []
   window.__t0 = null

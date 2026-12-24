@@ -29,7 +29,7 @@ const state = () => page.evaluate(() => {
 
 log.push({ step: 'старт', ...(await state()) })
 
-// 1. ручное переключение — стрелка «вперёд»
+// 1. ручное переключение - стрелка «вперёд»
 await page.click('.hero__nav--next')
 await page.waitForTimeout(1100)
 log.push({ step: 'стрелка «вперёд»', ...(await state()) })
@@ -46,7 +46,7 @@ await page.waitForTimeout(1100)
 log.push({ step: 'клик по 3-й точке', ...(await state()) })
 await page.screenshot({ path: `${OUT}/hero-slide3.png` })
 
-// 4. автосмена (ждём цикл 6.5 с), курсор уведён — паузы нет
+// 4. автосмена (ждём цикл 6.5 с), курсор уведён - паузы нет
 await page.mouse.move(1300, 800)
 await page.waitForTimeout(7500)
 log.push({ step: 'автосмена через 7.5 с', ...(await state()) })

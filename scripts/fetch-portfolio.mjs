@@ -28,7 +28,7 @@ const decode = (s) =>
     .replace(/&nbsp;/g, " ")
     .replace(/&laquo;/g, "«")
     .replace(/&raquo;/g, "»")
-    .replace(/&#8212;/g, "—")
+    .replace(/&#8212;/g, "-")
     .trim();
 
 async function getHtml(url) {

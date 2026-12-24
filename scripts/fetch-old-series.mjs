@@ -29,10 +29,10 @@ const decode = (s) =>
   s
     .replace(/&amp;/g, "&")
     .replace(/&quot;/g, '"')
-    .replace(/&#8212;/g, "—")
+    .replace(/&#8212;/g, "-")
     .replace(/&#038;/g, "&")
     .replace(/&nbsp;/g, " ")
-    .replace(/&#8211;/g, "–");
+    .replace(/&#8211;/g, "-");
 
 async function fetchCat(slug) {
   const url = `https://restikapro.ru/product-category/${slug}/`;

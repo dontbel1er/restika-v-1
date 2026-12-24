@@ -40,7 +40,7 @@ const unescapeHtml = (s) =>
     .replace(/&#0?39;/g, "'")
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
-    .replace(/&#8212;/g, "—")
+    .replace(/&#8212;/g, "-")
     .replace(/&nbsp;/g, " ");
 
 const nodes = flat.map((c) => ({

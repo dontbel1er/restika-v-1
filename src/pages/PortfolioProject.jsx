@@ -47,7 +47,7 @@ export default function PortfolioProject() {
     <div className="portfolio-page">
       <div className="container page-head">
         <div className="breadcrumbs">
-          <Link to="/" className="breadcrumbs__home" aria-label="На главную">
+          <Link to="/portfolio" className="breadcrumbs__home" aria-label="В портфолио">
             <Chevron />
           </Link>
           <span className="breadcrumbs__sep">›</span>

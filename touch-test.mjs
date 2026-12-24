@@ -32,7 +32,7 @@ await p.click('.burger')
 await p.waitForTimeout(400)
 await press('.mobile-menu__item', 'пункт меню')
 
-// десктоп: pointerType mouse — эффекта быть не должно
+// десктоп: pointerType mouse - эффекта быть не должно
 const desk = await b.newContext({ viewport: { width: 1440, height: 900 } })
 const d = await desk.newPage()
 await d.goto('http://127.0.0.1:4175/', { waitUntil: 'networkidle' })
