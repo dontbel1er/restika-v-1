@@ -19,6 +19,7 @@ try {
 
   $bmp = New-Object System.Drawing.Bitmap($w, $h)
   $g = [System.Drawing.Graphics]::FromImage($bmp)
+  $g.Clear([System.Drawing.Color]::White)
   $g.InterpolationMode = 'HighQualityBicubic'
   $g.DrawImage($img, 0, 0, $w, $h)
 

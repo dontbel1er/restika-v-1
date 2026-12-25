@@ -48,6 +48,7 @@ export default function ProductCard({
           to={`/product/${p.id}`}
           state={linkState}
           className="product__img"
+          aria-label={`Открыть карточку товара: ${p.name}`}
         >
           <img src={p.img} alt={p.name} />
         </Link>
@@ -78,6 +79,8 @@ export default function ProductCard({
           {p.sub && <span>· {p.sub}</span>}
           {extra && <span>· {extra}</span>}
         </div>
+
+        {p.sku && <div className="product__sku">Артикул: {p.sku}</div>}
 
         {discount > 0 && (
           <div className="product__price-old">
